@@ -70,6 +70,22 @@ irm https://raw.githubusercontent.com/poruto/stream-finder-torrent/master/window
 That one starts with Windows, follows `master` and adds the `streamfinder start |
 stop | restart | status | update | logs` command.
 
+### macOS
+
+In Terminal (macOS 13 or newer, Apple Silicon or Intel):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/poruto/stream-finder-torrent/master/mac-install.sh | bash
+```
+
+Installs Homebrew if needed (it asks for your Mac password), then Python, ffmpeg,
+TorrServer and local Whisper, asks for the keys and opens StreamFinder at
+<http://127.0.0.1:5001> (port 5000 belongs to the AirPlay Receiver). It runs in the
+background from every login, restarts if it crashes, checks GitHub for a new version
+every 30 minutes and adds the `streamfinder start | stop | restart | status | update |
+logs` command. When macOS asks whether TorrServer or Python may accept incoming
+connections, allow it so your TV and phone can connect.
+
 ### Raspberry Pi or a Linux server (Docker)
 
 ```sh

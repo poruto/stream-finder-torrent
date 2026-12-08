@@ -15,6 +15,7 @@ import logging
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -130,6 +131,18 @@ class WhisperModels:
                 capture_output=True,
                 timeout=30,
                 creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+            return result.returncode == 0
+        if sys.platform == "darwin":  # mac-install.sh: a launchd agent
+            result = subprocess.run(
+                [
+                    "launchctl",
+                    "kickstart",
+                    "-k",
+                    f"gui/{os.getuid()}/com.streamfinder.whisper",
+                ],
+                capture_output=True,
+                timeout=30,
             )
             return result.returncode == 0
         prefix = os.getenv("PREFIX", "")

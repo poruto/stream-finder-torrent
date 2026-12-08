@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Local AI subtitles: build whisper.cpp and run its server on 127.0.0.1:8178 (offline, free).
-#   bash install-whisper.sh            # Termux (phone) or Debian/Ubuntu/Raspberry Pi OS
+#   bash install-whisper.sh            # Termux (phone), macOS or Debian/Ubuntu/Raspberry Pi OS
 #   WHISPER_MODEL=small-q5_1 bash install-whisper.sh   # better with muffled speech, slower
 # Runs again safely: updates whisper.cpp, keeps the downloaded models and the choice.
 # Models: tiny-q5_1 (30 MB, fastest - default), base-q5_1 (60 MB), small-q5_1 (190 MB).
@@ -14,6 +14,8 @@ DIR="${WHISPER_DIR:-$HOME/whisper.cpp}"
 PORT="${WHISPER_PORT:-8178}"
 TERMUX=0
 [[ "${PREFIX:-}" == *com.termux* ]] && TERMUX=1
+MAC=0
+[ "$(uname -s)" = Darwin ] && MAC=1
 
 # --enable: local Whisper for AI subtitles is on by default, except on 32-bit boards
 # like the Raspberry Pi 3 (too slow; use a Groq key there). Opt out: touch cache/.no-whisper
@@ -41,6 +43,8 @@ fi
 
 if [ "$TERMUX" = 1 ]; then
   pkg install -y -o Dpkg::Options::=--force-confnew clang cmake make git curl
+elif [ "$MAC" = 1 ]; then
+  brew install cmake git  # the compiler comes with Homebrew (Xcode Command Line Tools)
 else
   sudo apt-get update -qq
   sudo apt-get install -y -qq build-essential cmake git curl
@@ -55,7 +59,7 @@ fi
 echo "==> Building the server (a few minutes the first time)"
 cmake -S "$DIR" -B "$DIR/build" -DCMAKE_BUILD_TYPE=Release \
   -DWHISPER_BUILD_TESTS=OFF -DWHISPER_SDL2=OFF -DBUILD_SHARED_LIBS=OFF >/dev/null
-cmake --build "$DIR/build" -j "$(nproc 2>/dev/null || echo 4)" --target whisper-server
+cmake --build "$DIR/build" -j "$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)" --target whisper-server
 
 mkdir -p "$DIR/models"
 CURRENT="$DIR/models/ggml-current.bin"
@@ -96,6 +100,34 @@ RUN
   pgrep -f "runsvdir $PREFIX/var/service" >/dev/null || service-daemon start >/dev/null 2>&1 || true
   sleep 2
   sv restart streamfinder-whisper >/dev/null 2>&1 || sv up streamfinder-whisper || true
+elif [ "$MAC" = 1 ]; then
+  # A launchd agent like the others of mac-install.sh (restarted when it exits).
+  PLIST="$HOME/Library/LaunchAgents/com.streamfinder.whisper.plist"
+  mkdir -p "$(dirname "$PLIST")" "$HOME/Library/Logs/StreamFinder"
+  cat > "$PLIST" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.streamfinder.whisper</string>
+    <key>ProgramArguments</key>
+    <array><string>/bin/sh</string><string>$REPO/whisper-run.sh</string></array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>WHISPER_DIR</key><string>$DIR</string>
+        <key>WHISPER_PORT</key><string>$PORT</string>
+    </dict>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>ThrottleInterval</key><integer>10</integer>
+    <key>Nice</key><integer>10</integer>
+    <key>StandardOutPath</key><string>$HOME/Library/Logs/StreamFinder/whisper.log</string>
+    <key>StandardErrorPath</key><string>$HOME/Library/Logs/StreamFinder/whisper.log</string>
+</dict>
+</plist>
+PLIST
+  launchctl bootout "gui/$(id -u)/com.streamfinder.whisper" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
 else
   sudo tee /etc/systemd/system/streamfinder-whisper.service >/dev/null <<UNIT
 [Unit]

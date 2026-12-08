@@ -8,7 +8,7 @@ model=$(readlink -f "$DIR/models/ggml-current.bin")
 
 # Fast cores only: phones with 8 cores (e.g. Galaxy S24) have 6 fast ones, the rest
 # would slow everything down; PCs and servers use all cores.
-cores=$(nproc 2>/dev/null || echo 4)
+cores=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 case "${PREFIX:-}" in
   *com.termux*) if [ "$cores" -ge 8 ]; then threads=6; elif [ "$cores" -ge 4 ]; then threads=4; else threads=$cores; fi ;;
   *) threads=$cores ;;
