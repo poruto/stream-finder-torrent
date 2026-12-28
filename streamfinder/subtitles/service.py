@@ -11,6 +11,7 @@ through .org, so the API download quota is only used as a last resort.
 Candidates are ranked by hash match, release-name similarity (group / source /
 service / edition), popularity and quality flags.
 """
+
 from __future__ import annotations
 
 import contextlib

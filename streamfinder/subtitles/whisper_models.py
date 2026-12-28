@@ -9,6 +9,7 @@ On Windows (no symlinks; a running server keeps its model file locked) the
 choice is the name in models/current.txt and windows/control.py restarts
 the server on it.
 """
+
 from __future__ import annotations
 
 import json

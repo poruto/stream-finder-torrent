@@ -1,4 +1,5 @@
 """UI translations. English is the default; the visitor's choice lives in a cookie."""
+
 from __future__ import annotations
 
 import functools

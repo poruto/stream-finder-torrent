@@ -3,6 +3,7 @@
 The rest lives by area: playback.py, subtitle_api.py, admin.py (server settings),
 shared.py, library.py, notify.py and upcoming.py.
 """
+
 from __future__ import annotations
 
 from flask import Blueprint, jsonify, request

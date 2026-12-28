@@ -1,4 +1,5 @@
 """HTML pages and the presentation helpers shared with the JSON API."""
+
 from __future__ import annotations
 
 import logging

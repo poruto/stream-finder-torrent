@@ -1,4 +1,5 @@
 """OpenSubtitles.com REST API v1 client (https://opensubtitles.stoplight.io)."""
+
 from __future__ import annotations
 
 import threading

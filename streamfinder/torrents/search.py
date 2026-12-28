@@ -10,6 +10,7 @@ still looks fine: HEVC/AV1 720p/1080p at about 1 GB per hour, then small x264.
 CAM/telesync and dead torrents are flagged `low` so the UI can tuck them away
 whenever a proper release exists.
 """
+
 from __future__ import annotations
 
 import logging

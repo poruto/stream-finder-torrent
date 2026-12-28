@@ -3,6 +3,7 @@
 There is one admin account. Until it is changed it is admin / admin, and the
 Settings page asks to change it. Only a password hash is stored.
 """
+
 from __future__ import annotations
 
 import hmac

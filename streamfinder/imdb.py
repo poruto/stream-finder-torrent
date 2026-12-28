@@ -4,6 +4,7 @@ TMDB has no IMDb ratings, and scraping IMDb is fragile, so the ~9 MB
 title.ratings.tsv.gz is downloaded once a day into a small SQLite table and
 looked up locally. Until the first download finishes, lookups return nothing.
 """
+
 from __future__ import annotations
 
 import gzip

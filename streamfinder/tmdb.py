@@ -1,4 +1,5 @@
 """TMDB API client with an in-memory TTL cache that survives restarts."""
+
 from __future__ import annotations
 
 import atexit

@@ -7,6 +7,7 @@ Lists them with sizes and removes them on request.
 Also the backup next to it: the household's state and the server settings in one file,
 and restoring such a file (onto a new SD card, another computer).
 """
+
 from __future__ import annotations
 
 import json

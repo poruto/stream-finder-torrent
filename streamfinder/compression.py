@@ -4,6 +4,7 @@ Pages, JSON, subtitles, CSS and JS shrink to a quarter or less. Streams, ranges,
 small bodies and already compressed files are sent as they are. Static files are
 compressed once per version and kept in memory.
 """
+
 from __future__ import annotations
 
 import gzip

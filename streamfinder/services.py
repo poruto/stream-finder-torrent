@@ -1,4 +1,5 @@
 """Long-lived service objects shared by all requests."""
+
 from __future__ import annotations
 
 import logging

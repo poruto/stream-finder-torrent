@@ -2,6 +2,7 @@
 
 A leaf module (imports nothing of ours), so any module can use it.
 """
+
 from __future__ import annotations
 
 

@@ -14,6 +14,7 @@ OpenAI-compatible API (Groq by default, OpenAI works too) transcribes it with
 timestamps, and a chat model can translate the lines into the viewer's language.
 Nothing heavy runs locally, so a Raspberry Pi or a phone can do it.
 """
+
 from __future__ import annotations
 
 import contextlib

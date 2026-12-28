@@ -1,4 +1,5 @@
 """Small helpers shared by the JSON API's blueprints."""
+
 from __future__ import annotations
 
 import json

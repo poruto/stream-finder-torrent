@@ -1,5 +1,6 @@
 """Subtitles API: finding them for a playing file, WebVTT (also machine-translated),
 syncing a subtitle to the speech, and AI subtitles made from the audio."""
+
 from __future__ import annotations
 
 import json

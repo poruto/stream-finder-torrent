@@ -1,5 +1,6 @@
 """Subtitle text handling: encoding detection, format conversion to WebVTT,
 language detection from file names and the OpenSubtitles moviehash."""
+
 from __future__ import annotations
 
 import re

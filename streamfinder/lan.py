@@ -3,6 +3,7 @@
 No side effects on import: windows/control.py uses it too (imported inside a function,
 like its other imports from the package, after it took the services' environment).
 """
+
 from __future__ import annotations
 
 import socket

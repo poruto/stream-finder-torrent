@@ -12,6 +12,7 @@ the same three under data.<id>, and its name and colour under profiles.<id>.
 Also the small TMDB lookups the home page builds on that state: new and next episodes
 of the shows being watched, and recommendations for the titles watched last.
 """
+
 from __future__ import annotations
 
 import json

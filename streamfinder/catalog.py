@@ -1,4 +1,5 @@
 """Catalogue browsing and search: the helpers the pages and the JSON API share."""
+
 from __future__ import annotations
 
 import math

@@ -5,6 +5,7 @@ account), while the legacy site serves the same subtitle archive without that
 quota. The .com API reports `legacy_subtitle_id` for each subtitle, which is the
 IDSubtitle used here, so .com search results can be downloaded through .org too.
 """
+
 from __future__ import annotations
 
 import io

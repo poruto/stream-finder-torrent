@@ -4,6 +4,7 @@ Shared by torrent search (is this torrent the right title/episode, and how good
 is it for in-browser streaming?) and subtitle search (was this subtitle made
 for the same release, so it will be in sync?).
 """
+
 from __future__ import annotations
 
 import functools

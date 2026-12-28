@@ -8,6 +8,7 @@ MP4 to the <video> element. Converting audio is cheap enough for a Raspberry Pi.
 Seeking restarts ffmpeg at a keyframe (`keyframe_at`), so audio and video start
 together and the player knows the exact offset of the stream.
 """
+
 from __future__ import annotations
 
 import json

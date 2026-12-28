@@ -5,6 +5,7 @@ but worth a look), "fail" or "off" (optional and not set up). They run in parall
 with short timeouts and the result is kept for a few seconds, so opening the page
 twice doesn't ask every API twice. Keys never appear in the answer.
 """
+
 from __future__ import annotations
 
 import os

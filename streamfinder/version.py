@@ -7,6 +7,7 @@ Docker images have no .git: docker-up.sh and the image build pass
 STREAMFINDER_VERSION and STREAMFINDER_COMMIT; the Windows setup .exe ships a
 VERSION file ("1.12.3 a6d1e11"). `python streamfinder/version.py` prints both.
 """
+
 from __future__ import annotations
 
 import os

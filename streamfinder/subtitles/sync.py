@@ -20,6 +20,7 @@ Two ways to measure a stretch, best first:
 
 Anything less than certain changes nothing: wrong subtitles are worse than late ones.
 """
+
 from __future__ import annotations
 
 import bisect

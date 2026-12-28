@@ -1,4 +1,5 @@
 """UI strings in English - the default language."""
+
 from __future__ import annotations
 
 EN = {
