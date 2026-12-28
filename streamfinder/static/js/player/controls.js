@@ -483,14 +483,36 @@
           );
       },
     };
-    if (!actions[key]) return;
+    if (!actions[key]) {
+      // Enter (the TV remote's OK): a focused button activates itself natively, so only
+      // cancel the default off a button — there it just brings the faded controls back.
+      if (key === "enter") {
+        if (!event.target.closest("button")) event.preventDefault();
+        wakeControls();
+      }
+      return;
+    }
     if (event.target.closest("button") && (key === " " || key === "enter"))
       return;
     // Arrows seek and change the volume only when no control has the focus: on a
     // control they move between the buttons (TV remotes, spatial navigation).
-    if (key.startsWith("arrow") && ![document.body, video, playerEl, seek].includes(event.target)) return;
+    const row = [...playerEl.querySelectorAll(".controls-row button")].filter(
+      (b) => !b.disabled && b.offsetParent !== null,
+    );
+    const held = event.target.closest("button");
+    if (key.startsWith("arrow")) {
+      if (held && row.includes(held)) {
+        const at = row.indexOf(held);
+        const step = key === "arrowright" || key === "arrowdown" ? 1 : -1;
+        const next = row[Math.min(row.length - 1, Math.max(0, at + step))];
+        if (next && next !== held) next.focus();
+      } else {
+        actions[key]();
+      }
+    } else {
+      actions[key]();
+    }
     event.preventDefault();
-    actions[key]();
     wakeControls();
   });
 

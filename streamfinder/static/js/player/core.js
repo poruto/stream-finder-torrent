@@ -849,6 +849,7 @@
   video.addEventListener("timeupdate", () => {
     saveProgress(false);
     updateTimeline();
+    updatePositionState(); // the lock-screen scrubber keeps moving while playing
     // Prepare the next episode while this one is still playing.
     if (
       !state.prefetched &&
