@@ -187,10 +187,33 @@ Regenerated queue (2026-12-28, second pass) — lens stays **optimization, UX, d
    `test_media_session_metadata_and_tv_remote_matrix`: metadata title equals #player-title,
    artwork non-empty, idle→Enter wake, row walk ctl-play↔ctl-back, Enter opens the subs menu,
    Escape closes menu then player with focus back on play-btn. Suite: 1211 passed.
-21. [ ] Design — screenshot baselines + shadow tokens: capture home/search/movie pages via e2e
-   into `.qwen/tmp/screens/` for diffs, fold the repeated player/sheet box-shadows into
-   `--shadow-*` tokens on `:root`, and audit `:hover`/`:focus-visible` treatment across nav,
-   rows and sheets so one component doesn't drift from another.
+21. [x] Design — screenshot baselines + shadow tokens (done 2026-12-28): e2e
+   `test_screenshot_baselines_for_visual_diffs` captures home/suggest/search/movie into
+   `.qwen/tmp/screens/*.png` (full-page, fonts loaded, mouse parked at 0,0; asserts >10 kB each).
+   Shadow tokens now on `:root`: `--shadow-pop` (dropdowns/menus), `--shadow-toast`,
+   `--shadow-sheet`; the four raw duplicates replaced. Hover/focus audit: menu lists unified at
+   `rgba(255,255,255,0.08)` hover — `.subs-option`, `.episodes-menu-item` and `.version` all match,
+   each gaining a `:focus-visible` pair so keyboard shows the same level; `.chip`, `.choice`
+   paired too (`.episode`/`.filter-pill` already had `:focus-within`). Suite: 1212 passed.
+   Suggested commit: `feat(design): screenshot baselines, shadow tokens and hover/focus parity`.
+
+Regenerated queue (2026-12-28, third pass) — lens stays **optimization, UX, design**, fed by
+premium-app research: designmd.cc/benchmarks/netflix (measured Netflix palette/type/space/radius),
+atlassian.design/foundations/elevation (sunken→overlay levels), techlearningpro Netflix frontend
+case study (scroll-snap rows, border-color hovers, LCP hero).
+
+22. Perf — LCP hero as `<img>`: check whether the home hero art is a CSS background-image; if so
+   switch to `<img fetchpriority="high">` with dimensions reserved in CSS + `object-fit: cover`
+   (the case-study pattern), re-measure with tests/e2e/test_e2e_perf.py against the baseline file.
+23. Design — motion timing tokens: count transition durations in app.css (0.15s vs 0.2s families
+   observed); fold into `--dur-fast`/`--dur` tokens like the radius pass did, keeping the
+   prefers-reduced-motion block authoritative. Verify carousel scroll + player fades in e2e.
+24. Design — surface elevation ladder: extend the shadow tokens Atlassian-style (raised vs
+   overlay pairing: dropdowns=get raised+shadow, sheets/menus=get overlay+scrim) and document the
+   z-index scale (nav < rows < menus < sheet < toast) in a comment next to `:root`.
+25. Test — dedicated files for `playback.py`, `lan.py`, `api_helpers.py`, `config.py` (survey D13:
+   no focused test file each); start with playback's retry/sleep logic since task-5 perf work
+   touched it.
 
 When every box is ticked again, regenerate this list from fresh findings and keep numbering up.
 
@@ -312,3 +335,16 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   special case only fires while `is-idle`, which the Enter wake just cleared — wait for the fade
   again in tests. Media Session positionState has no readable getter in Chromium; verify via the
   timeupdate wiring instead. Next fire starts at task 21 (screenshot baselines + shadow tokens).
+- 2026-12-28 (task 21): the shadow/hover work was already half-done as uncommitted changes from an
+  earlier fire — check `git diff` before rewriting. Menu-list hover level is now one value,
+  `rgba(255,255,255,0.08)`, shared by `.subs-option`, `.episodes-menu-item`, `.version`; global
+  ring stays `outline: 2px solid #fff` on `:focus-visible` (app.css ~line 210). Research sources
+  for the queue regen: designmd.cc/benchmarks/netflix gives measured Netflix values (palette
+  #e50914/#232323/#2d2d2d, 4px base spacing, radius ≤8px on containers, shadowless depth via
+  color/opacity/z-index, 0.2s ease transitions); atlassian.design/foundations/elevation gives the
+  sunken→default→raised→overlay ladder where only raised/overlay carry shadows and dark mode makes
+  higher elevations *lighter* surfaces; techlearningpro case study adds scroll-snap rows
+  (`scroll-snap-type: x mandatory` — app uses proximity), border-color hover transitions instead
+  of box-shadow (a shadow change stalled composite on some STB chipsets), `content-visibility:
+  auto` for off-screen rows, and `<img>` heroes with fetchpriority for LCP. Suite at 1212.
+  Next fire starts at task 22 (LCP hero as <img>).
