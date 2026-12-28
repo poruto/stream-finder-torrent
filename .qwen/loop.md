@@ -178,9 +178,15 @@ Regenerated queue (2026-12-28, second pass) — lens stays **optimization, UX, d
    remaining serial part in core.js: the ffprobe and the resume keyframe (each a round trip) now
    run in one Promise.all instead of probe → startConverted → keyframe, so converted resumes save
    a round trip; seek/audio-switch/heal paths keep fetching their own keyframe. Suite: 1210 passed.
-20. [ ] UX — Media Session API: lock-screen/remote metadata (title, poster art) and action
-   handlers (play/pause/seek/next) while a video plays; audit the TV-remote key matrix (arrows
-   seek, Enter opens menus, Back/Escape closes) and close the gaps found. Verify both in e2e.
+20. [x] UX — Media Session API + TV-remote audit (done 2026-12-28): wiring audit found metadata
+   (title/poster), play/pause/seek handlers and per-episode nexttrack already in place; closed the
+   three gaps — Enter/OK off a control wakes the faded controls (button-focus keeps native
+   activation), left/right arrows walk the visible `.controls-row` buttons when one holds focus
+   (Down/Up still step in and out), and `updatePositionState()` now runs on every timeupdate so
+   the lock-screen scrubber moves while playing. New e2e
+   `test_media_session_metadata_and_tv_remote_matrix`: metadata title equals #player-title,
+   artwork non-empty, idle→Enter wake, row walk ctl-play↔ctl-back, Enter opens the subs menu,
+   Escape closes menu then player with focus back on play-btn. Suite: 1211 passed.
 21. [ ] Design — screenshot baselines + shadow tokens: capture home/search/movie pages via e2e
    into `.qwen/tmp/screens/` for diffs, fold the repeated player/sheet box-shadows into
    `--shadow-*` tokens on `:root`, and audit `:hover`/`:focus-visible` treatment across nav,
@@ -297,3 +303,12 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   Promise.all fetched; seekTo/switchAudio/healConverted omit it and fetch their own). Static JS/CSS
   edits reach the running dev server on refresh — only Python changes need a restart. Next fire
   starts at task 20 (Media Session API + TV-remote key matrix audit).
+- 2026-12-28 (task 20): TV-keyboard facts — "enter" is not in the actions map, so the old
+  `if (!actions[key]) return` swallowed OK before any wake logic; the fix branches inside that
+  miss and skips preventDefault when a button holds focus, or native activation never fires.
+  Chromium has no native arrow-focus movement between buttons, so the row walk (filter
+  `.controls-row button` by `!disabled && offsetParent`) is app code; seek itself keeps its own
+  stopPropagation keydown handler, so it never reaches the document one. The ArrowDown-into-row
+  special case only fires while `is-idle`, which the Enter wake just cleared — wait for the fade
+  again in tests. Media Session positionState has no readable getter in Chromium; verify via the
+  timeupdate wiring instead. Next fire starts at task 21 (screenshot baselines + shadow tokens).
