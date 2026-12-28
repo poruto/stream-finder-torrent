@@ -128,9 +128,15 @@ Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design
    requests 11 / total 34 kb unchanged; metric fixed so css_kb/js_kb strip the `?v=` query string
    before matching. Suite: 1206 passed.
 
-15. [ ] UX — loading & empty states: audit every async surface (home rows, search, versions
-   sheet, episode lists, notifications) for consistent spinner/skeleton treatment and helpful
-   hint text; fix outliers and pin the behaviour with Playwright assertions.
+15. [x] UX — loading & empty states (done 2026-12-28): audited every async surface — browse
+   load-more is the canonical pattern (disable + "Loading…" → results or "Couldn't load – try
+   again"); player has overlay + steps + buffering spinner; suggestions close on short queries
+   and self-heal per keystroke. Outliers fixed: live search now sets `aria-busy` on the grid
+   while fetching (new CSS rule dims it to 0.55 opacity) and, on failure, shows the shared
+   `load_failed` text instead of silently keeping stale results; the notify form's send() shows
+   "Loading…" during the round-trip like the login form does. Pinned by new e2e
+   `test_search_busy_results_and_failure_states`: slow route → busy appears and clears, fresh
+   heading; failing route → retry hint visible; retyping restores both. Suite: 1207 passed.
 
 16. [ ] Design — CSS token pass: inventory spacing/color/radius/shadow values across app.css and
    component styles, fold duplicates into custom properties on `:root`, replace one-off values;
@@ -202,3 +208,11 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   network variance, not app weight. The async-font pattern (preload + media swap + noscript) cut
   FCP by >20×; if fonts are ever self-hosted, drop the googleapis preconnect but keep gstatic.
   Next fire starts at task 15 (UX loading & empty states).
+- 2026-12-28 (task 15): shared busy/failure vocabulary is i18n keys `loading` ("Loading…") and
+  `load_failed` ("Couldn't load – try again", cs "Nepodařilo se načíst – zkusit znovu") — reuse
+  them for new async UI instead of new strings. Playwright route tricks used here: page-level
+  `page.route("**/api/search*", handler)` takes precedence over the conftest context routes, and
+  handlers registered later win, so slow-then-fail sequences work by unrouting in between; a
+  blocking `time.sleep` inside a sync handler is a clean way to simulate latency. Note: when
+  inserting a test above a parametrized one, keep the decorator adjacent to its def or pytest
+  attaches it to the wrong function. Next fire starts at task 16 (CSS token pass).
