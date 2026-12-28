@@ -24,94 +24,22 @@
   src: url(/static/fonts/bebas-neue-400-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Onest 400, latin-ext */
+/* Onest variable (wght 100..900 in one file per subset), latin-ext */
 @font-face {
   font-family: 'Onest';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url(/static/fonts/onest-400-latin-ext.woff2) format('woff2');
+  src: url(/static/fonts/onest-var-latin-ext.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-/* Onest 400, latin */
+/* Onest variable, latin */
 @font-face {
   font-family: 'Onest';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url(/static/fonts/onest-400-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Onest 500, latin-ext */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/static/fonts/onest-500-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* Onest 500, latin */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/static/fonts/onest-500-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Onest 600, latin-ext */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/static/fonts/onest-600-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* Onest 600, latin */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/static/fonts/onest-600-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Onest 700, latin-ext */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/static/fonts/onest-700-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* Onest 700, latin */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/static/fonts/onest-700-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Onest 800, latin-ext */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(/static/fonts/onest-800-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* Onest 800, latin */
-@font-face {
-  font-family: 'Onest';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(/static/fonts/onest-800-latin.woff2) format('woff2');
+  src: url(/static/fonts/onest-var-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -133,10 +61,17 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --pill: 999px;
-  /* drop shadows of the floating layers: dropdowns and menus, the player toast, the sheet */
-  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55);
-  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --shadow-sheet: -20px 0 60px rgba(0, 0, 0, 0.5);
+  /* Elevation ladder: each step up sits on a lighter --surface-N with a bigger shadow.
+     Raised = dropdowns/menus lifted off the page; overlay = sheets over a scrim. */
+  --shadow-raised: 0 6px 18px rgba(0, 0, 0, 0.45); /* in-page menus and dropdowns */
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55); /* layers hanging off the sticky nav */
+  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.5); /* transient player toasts */
+  --shadow-overlay: -20px 0 60px rgba(0, 0, 0, 0.5); /* sheets, paired with .sheet-backdrop */
+  /* z-index ladder (bigger numbers sit closer to the viewer):
+     -2/-1 hero backdrop + gradient scrim · 1 row badges, menu heads, player messages ·
+     2 row arrows, player top bar & controls, AI status, toast · 3 open player menus ·
+     30 sticky nav · 40 nav suggest dropdown + phone tab bar · 50 fullscreen player ·
+     60 side sheets (profiles, versions) · 100 skip link (first in the tab order) */
   /* motion: hover/press feedback lives in 150–200 ms, page-level transitions up to 300 ms */
   --dur-fast: 150ms;
   --dur: 200ms;
@@ -485,6 +420,15 @@ body:not(.has-hero) .nav {
   background: #fff;
   color: #000;
 }
+/* two-tone CTA à la the Rudy site: a dark icon chip sitting on the white label block */
+.btn-play .icon {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.32em;
+  border-radius: 2px;
+  background: #141414;
+  color: #fff;
+}
 .btn-play:hover {
   background: rgba(255, 255, 255, 0.78);
 }
@@ -746,7 +690,7 @@ select option:checked {
   gap: var(--space-l);
 }
 .hero-title {
-  font-size: clamp(2.4rem, 5.5vw, 4.6rem);
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
   font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.02em;
@@ -2357,7 +2301,7 @@ select option:checked {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: rgba(22, 22, 22, 0.98);
-  box-shadow: var(--shadow-pop);
+  box-shadow: var(--shadow-raised);
 }
 .menu-head {
   position: sticky;
@@ -2830,7 +2774,7 @@ select option:checked {
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
   background: var(--surface);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: var(--shadow-overlay);
   animation: sheet-in 0.25s ease-out;
 }
 @keyframes sheet-in {
