@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StreamFinder</string>
+    <string name="starting">Starting StreamFinder…</string>
+    <string name="server_failed">The server did not start. Open the app settings and try again.</string>
+    <string name="no_app_for_link">No app on this TV can open the link.</string>
+    <string name="retry">Retry</string>
+    <string name="notification_channel">StreamFinder server</string>
+    <string name="notification_title">StreamFinder</string>
+    <string name="notification_text">Serving on this device</string>
+</resources>

@@ -1,0 +1,109 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'org.poruto.streamfinder'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.poruto.streamfinder'
+        minSdk 24
+        targetSdk 35
+        versionCode 16
+        versionName '1.15'
+
+        ndk {
+            // The bundled TorrServer binary must match the app's primary ABI: this TV
+            // is armeabi-v7a only, so 32-bit ARM wins. Change for other devices.
+            abiFilters 'armeabi-v7a'
+        }
+
+        python {
+            // Chaquopy ships its own CPython; the version list below matches what its
+            // bundled pip can resolve (older than the desktop requirements.txt pins).
+            pip {
+                install 'Flask==3.0.3'
+                install 'python-dotenv'
+                install 'requests'
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Debug-signed so it installs anywhere without a keystore setup.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    packaging {
+        jniLibs {
+            // Unpacked on install: the app runs libtorrserver.so (TorrServer's Android arm7
+            // release binary, renamed; not in git) from nativeLibraryDir.
+            useLegacyPackaging = true
+        }
+    }
+}
+
+// Copy the server-side package, templates and static files into assets so they ship
+// inside the APK; the app unpacks them to internal storage on first start.
+task stagePythonAssets(type: Copy) {
+    // Wipe first: Copy alone never deletes removed/renamed files, so a stale
+    // streamfinder/ tree would linger in assets and shadow the fresh one.
+    delete 'src/main/assets/streamfinder'
+    from rootProject.file('../streamfinder')
+    into 'src/main/assets/streamfinder'
+    exclude '__pycache__'
+    exclude '**/__pycache__'
+}
+
+task stageAppEntry(type: Copy) {
+    delete 'src/main/assets/app.py'
+    from rootProject.file('../app.py')
+    into 'src/main/assets'
+}
+
+// The app's settings/keys file; streamfinder.config reads it from BASE_DIR/.env.
+// Staged without the leading dot (the asset merger drops dotfiles) and renamed on
+// unpack. Adapted per-line for the device: no autoreloader, no local Whisper.
+task stageEnvFile(type: Copy) {
+    delete 'src/main/assets/sf.env'
+    from rootProject.file('../.env')
+    into 'src/main/assets'
+    rename '.env', 'sf.env'
+    filter { String line ->
+        if (line.startsWith('FLASK_DEBUG=')) return 'FLASK_DEBUG=false'
+        if (line.startsWith('WHISPER_DIR=')) return 'WHISPER_DIR='
+        if (line.startsWith('TRANSCRIBE_ENABLED=')) return 'TRANSCRIBE_ENABLED=false'
+        line
+    }
+}
+
+preBuild.dependsOn stagePythonAssets, stageAppEntry, stageEnvFile
+// The staging tasks write into src/main/assets in-place; bind them to the merge too
+// so a freshly added file (e.g. .env) can't be missed by a cached merge run.
+tasks.matching { it.name == 'mergeDebugAssets' || it.name == 'mergeReleaseAssets' }.configureEach {
+    dependsOn stagePythonAssets, stageAppEntry, stageEnvFile
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
