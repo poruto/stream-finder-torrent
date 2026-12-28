@@ -202,12 +202,25 @@ premium-app research: designmd.cc/benchmarks/netflix (measured Netflix palette/t
 atlassian.design/foundations/elevation (sunken→overlay levels), techlearningpro Netflix frontend
 case study (scroll-snap rows, border-color hovers, LCP hero).
 
-22. Perf — LCP hero as `<img>`: check whether the home hero art is a CSS background-image; if so
-   switch to `<img fetchpriority="high">` with dimensions reserved in CSS + `object-fit: cover`
-   (the case-study pattern), re-measure with tests/e2e/test_e2e_perf.py against the baseline file.
-23. Design — motion timing tokens: count transition durations in app.css (0.15s vs 0.2s families
-   observed); fold into `--dur-fast`/`--dur` tokens like the radius pass did, keeping the
-   prefers-reduced-motion block authoritative. Verify carousel scroll + player fades in e2e.
+22. [x] Perf — LCP hero as `<img>` (done 2026-12-28): already compliant — home.html/detail.html
+   ship `<img class="hero-backdrop" fetchpriority="high">` with srcset/sizes="100vw" and
+   object-fit: cover; posters lazy-load with width/height reserved (_macros.html). Nothing to
+   change; perf e2e stays the gate if the hero ever regresses.
+23. [x] Design — motion timing tokens (done 2026-12-28): `--dur-fast: 150ms` (press/hover
+   feedback), `--dur: 200ms` (standard UI), `--dur-slow: 300ms` (nav fade), `--ease-out:
+   cubic-bezier(0.16, 1, 0.3, 1)` on `:root`; nav-links/search, row-arrow, poster, chips,
+   episodes, play-badge, btn/icon-btn/tool-btn transitions folded onto them. Suite: 1212 passed.
+
+Premium design pass (user-driven, 2026-12-28) — sources: rune.codes micro-interactions guide
+(hover 150–200 ms, press <100 ms feel via 150 ms, card lift = translateY(-4px)+scale(1.04)+40px
+blur shadow in 200 ms, button press scale(0.97), shimmer 200%-wide sweep at 1.5 s), mediaplus
+12-patterns (glass only on overlays/sticky nav: translucency + 1px white border 20–40% opacity +
+backdrop-filter blur; dark-first tokens surface-1/2; desaturate brand 10–15% in dark), muz.li
+dark-mode collection (near-black canvas → lighter card layer → soft glow hover; off-white type).
+Implemented in app.css: glass nav (`rgba(20,20,20,0.85)` + blur(12px) + 1px rgba(255,255,255,0.2)
+bottom edge when solid), poster hover lift+glow (translateY(-4px) scale(1.04) + img shadow),
+btn/icon-btn/tool-btn :active scale(0.97), shimmer keyframes on .poster img/.episode-thumb/
+.suggest-item img placeholders. Reduced-motion block still authoritative (shimmer goes static).
 24. Design — surface elevation ladder: extend the shadow tokens Atlassian-style (raised vs
    overlay pairing: dropdowns=get raised+shadow, sheets/menus=get overlay+scrim) and document the
    z-index scale (nav < rows < menus < sheet < toast) in a comment next to `:root`.
@@ -348,3 +361,12 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   of box-shadow (a shadow change stalled composite on some STB chipsets), `content-visibility:
   auto` for off-screen rows, and `<img>` heroes with fetchpriority for LCP. Suite at 1212.
   Next fire starts at task 22 (LCP hero as <img>).
+- 2026-12-28 (premium pass): the numbers worth reusing came from rune.codes (durations ladder:
+  press <100 ms feel / hover 150–200 ms / state transitions 300–400 ms; card lift translateY(-4px)
+  + scale(1.04); shimmer background-size 200% at 1.5 s ease-in-out) and mediaplus (glass recipe:
+  translucency + 1px white border at 20–40% opacity + backdrop-filter blur, confined to overlays
+  and sticky nav; desaturate brand accents 10–15% in dark mode — NOT yet applied to --brand).
+  CSS order trap: a later `.episode-thumb { background: … }` shorthand would wipe an earlier
+  shimmer rule's background-image, so the shimmer block sits AFTER all three placeholder defs.
+  Hero was already `<img fetchpriority="high">` — task 22 verified without changes. Static JS/CSS
+  edits reach the running dev server on refresh. Next fire starts at task 24 (elevation ladder).
