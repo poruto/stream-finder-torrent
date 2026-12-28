@@ -221,9 +221,15 @@ Implemented in app.css: glass nav (`rgba(20,20,20,0.85)` + blur(12px) + 1px rgba
 bottom edge when solid), poster hover lift+glow (translateY(-4px) scale(1.04) + img shadow),
 btn/icon-btn/tool-btn :active scale(0.97), shimmer keyframes on .poster img/.episode-thumb/
 .suggest-item img placeholders. Reduced-motion block still authoritative (shimmer goes static).
-24. Design — surface elevation ladder: extend the shadow tokens Atlassian-style (raised vs
-   overlay pairing: dropdowns=get raised+shadow, sheets/menus=get overlay+scrim) and document the
-   z-index scale (nav < rows < menus < sheet < toast) in a comment next to `:root`.
+24. [x] Design — surface elevation ladder (done 2026-12-28): tokens extended Atlassian-style —
+   new `--shadow-raised: 0 6px 18px rgba(0,0,0,0.45)` for in-page dropdowns/menus (now on
+   `.player-menu`), `--shadow-sheet` renamed `--shadow-overlay` (sheets pair with their
+   `.sheet-backdrop` scrim), `--shadow-pop` kept for layers hanging off the sticky nav
+   (`.suggest`), `--shadow-toast` unchanged; every step up sits on a lighter --surface-N.
+   Z-index scale documented in a comment next to `:root`: -2/-1 hero backdrop+scrim · 1 badges/
+   menu heads/messages · 2 arrows/controls/status/toast · 3 open player menus · 30 nav ·
+   40 suggest+tabbar · 50 player · 60 sheets · 100 skip link. Suite: 1212 passed.
+   Suggested commit: `feat(design): elevation ladder tokens and a documented z-index scale`.
 25. Test — dedicated files for `playback.py`, `lan.py`, `api_helpers.py`, `config.py` (survey D13:
    no focused test file each); start with playback's retry/sleep logic since task-5 perf work
    touched it.
@@ -370,3 +376,13 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   shimmer rule's background-image, so the shimmer block sits AFTER all three placeholder defs.
   Hero was already `<img fetchpriority="high">` — task 22 verified without changes. Static JS/CSS
   edits reach the running dev server on refresh. Next fire starts at task 24 (elevation ladder).
+- 2026-12-28 (Rudy pass): user picked https://zombiera.net:8443 (Little Rudy AI site) as the visual
+  reference; measured it live — body #F6F6F3 on #15181D text, Geist, **h1 90px @ weight 640**,
+  buttons/cards at radius 0 / no shadow, solid teal rgb(14,106,110), full-bleed alternating bands,
+  two-tone play CTA (dark square icon chip on a white label block). Folded into app.css: ten static
+  Onest weights collapsed into two *variable* faces (`font-weight: 100 900`, one file per subset) —
+  4 font files total now, arbitrary mid-weights available (verified live: `document.fonts.check('640
+  16px Onest')` → true; hero renders 86.4px @800). Two-tone CTA rule `.btn-play .icon` (1.5em chip,
+  padding 0.32em, radius 2px, bg #141414) + hero-title clamp pushed to 5.6rem max. Variable-font
+  recipe: css2 API with `family=Onest:wght@100..900`; delete old static files only after the CSS
+  rewrite or sw.js precache breaks. Next fire starts at task 25 (dedicated module tests).
