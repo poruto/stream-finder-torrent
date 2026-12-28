@@ -158,10 +158,16 @@ Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design
 
 Regenerated queue (2026-12-28, second pass) — lens stays **optimization, UX, design**.
 
-18. [ ] Perf — self-host the fonts: fetch Bebas Neue + Onest woff2 files into `static/fonts/`,
-   declare `@font-face` (font-display: swap) in app.css and preload the two faces used first;
-   drop the googleapis/gstatic links and preconnects from base.html. Re-run the perf e2e — FCP
-   must stay ≈150 ms or improve, and repeat visits lose one cross-origin hop.
+18. [x] Perf — self-host the fonts (done 2026-12-28): fetched the Google css2 API CSS with a Chrome
+   UA, kept latin + latin-ext per weight → 12 woff2 files in `static/fonts/` (bebas-neue-400,
+   onest-400..800); @font-face block with font-display: swap now sits at the top of app.css.
+   base.html lost the googleapis/gstatic preconnects, the media=print trick and the noscript line
+   (image.tmdb.org preconnect stays). sw.js precache walk gained `("fonts", True)` (?v= mtimes) and
+   its dead googleapis/gstatic origin array is gone; conftest's googleapis stub branch went with it.
+   Measured: two font `<link rel=preload>`s cost ~50 ms of FCP (the dev server serialises requests,
+   so the fonts queue ahead of the render-blocking app.css) — dropped them; final **FCP/LCP 148 ms**,
+   matching baseline, requests 14–15 all local, repeat visits lose the cross-origin hop. Suite:
+   1209 passed. Server runs live at http://127.0.0.1:5000 for visual checks.
 19. [ ] Perf — player startup: measure click-to-playing in e2e Chromium (resource + paint
    timings around `start_movie`), save a baseline like `.qwen/tmp/home_perf.txt`, then fix the
    bottleneck it shows (parallel torrent/subtitle fetches, spinner hand-off) and re-measure.
@@ -265,3 +271,13 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   test_e2e_player.py, `_new_page(browser, base_url, request, viewport)` in conftest, and
   `page.emulate_media(...)` for preference flips mid-test. Next fire starts at task 18
   (self-host the fonts).
+- 2026-12-28 (task 18): self-hosting recipe — the css2 API with a Chrome UA returns one block per
+  weight × subset; latin + latin-ext cover both UI languages (Czech diacritics live in latin-ext),
+  so skip cyrillic/vietnamese/math blocks. Two URL traps: preload `href` must use plain url_for() —
+  asset()'s `?v=` turns it into a different resource than the CSS url() and the file downloads twice;
+  and preloading font files against the serialising dev server pushed FCP 148→~200 ms, so no font
+  preloads. sw.js's SHELL is built by walking the css/js/icons folders in __init__.py's
+  service_worker(); new static folders need adding to that tuple. Throwaway scripts for this lived
+  in `.qwen/tmp/` (gf_fetch.py wrote the @font-face block into gf_faces.css). Dev server: background
+  `py app.py` → http://127.0.0.1:5000 (HOST/PORT from config/.env); user wants it running for real-time
+  checks. Next fire starts at task 19 (player startup perf).
