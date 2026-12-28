@@ -19,6 +19,9 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
   a sharper gate, a cleaner task split, a rule that saved real time — and fold it into these
   instructions/queue so future fires get easier. Keep edits small and honest; drop stale rules.
 - Tick boxes with `[x]` here so progress survives compaction; note findings under the task.
+- **Chain fires.** After a task is finished and committed, re-arm LoopWakeup with a short delay
+  (60–120 s) so the next queue task starts immediately — don't wait 30 min between tasks. Use a
+  longer fallback only when a fire ends waiting on something external (e.g. a slow CI run).
 
 ## Queue
 
