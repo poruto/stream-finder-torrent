@@ -314,6 +314,40 @@ def test_search_busy_results_and_failure_states(page):
     assert "Test Movie" in page.locator("#search-heading").inner_text()
 
 
+def test_screenshot_baselines_for_visual_diffs(page):
+    """Home/search/movie screenshots in .qwen/tmp/screens/ so CSS changes can be diffed."""
+    from pathlib import Path
+
+    out = Path(".qwen/tmp/screens")
+    out.mkdir(parents=True, exist_ok=True)
+
+    page.open("/")
+    page.locator(".rows section.row[data-row]").first.wait_for(state="visible")
+    page.wait_for_function("document.fonts.status === 'loaded'")
+    page.mouse.move(0, 0)  # no hover state in the baseline
+    page.screenshot(path=out / "home.png", full_page=True)
+
+    search = page.locator("#nav-search-input")
+    search.fill(
+        "Test"
+    )  # off the search page the nav suggests; opens after its debounce
+    page.wait_for_function("!document.getElementById('suggest').hidden")
+    page.locator(".suggest-item").first.wait_for(state="visible")
+    page.screenshot(path=out / "suggest.png", full_page=True)
+
+    page.open("/search?q=Test")
+    page.locator("#search-grid .poster").first.wait_for(state="visible")
+    page.screenshot(path=out / "search.png", full_page=True)
+
+    page.open(f"/movie/{fakes.MOVIE_ID}")
+    page.wait_for_function("!document.getElementById('play-btn').disabled")
+    page.mouse.move(0, 0)
+    page.screenshot(path=out / "movie.png", full_page=True)
+
+    for name in ("home.png", "suggest.png", "search.png", "movie.png"):
+        assert (out / name).stat().st_size > 10_000, name
+
+
 @pytest.mark.parametrize("width, size", [(400, "w185"), (1280, "w342")])
 def test_posters_come_in_the_size_that_fits(page, width, size):
     page.set_viewport_size({"width": width, "height": 800})

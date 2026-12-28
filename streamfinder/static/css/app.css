@@ -133,6 +133,10 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --pill: 999px;
+  /* drop shadows of the floating layers: dropdowns and menus, the player toast, the sheet */
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: -20px 0 60px rgba(0, 0, 0, 0.5);
   --space-2xs: 2px;
   --space-s: 8px;
   --space-m: 12px;
@@ -336,7 +340,7 @@ body:not(.has-hero) .nav {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: rgba(24, 24, 24, 0.98);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-pop);
 }
 .suggest-item {
   display: grid;
@@ -614,7 +618,8 @@ select option:checked {
   padding: 4px 12px;
   font-size: 13px;
 }
-.chip:hover {
+.chip:hover,
+.chip:focus-visible {
   border-color: rgba(255, 255, 255, 0.5);
   color: var(--text);
 }
@@ -2299,7 +2304,7 @@ select option:checked {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: rgba(22, 22, 22, 0.98);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-pop);
 }
 .menu-head {
   position: sticky;
@@ -2471,7 +2476,8 @@ select option:checked {
   text-align: left;
   cursor: pointer;
 }
-.subs-option:hover {
+.subs-option:hover,
+.subs-option:focus-visible {
   background: rgba(255, 255, 255, 0.08);
 }
 .subs-option .icon {
@@ -2549,7 +2555,8 @@ select option:checked {
   text-align: left;
   cursor: pointer;
 }
-.episodes-menu-item:hover {
+.episodes-menu-item:hover,
+.episodes-menu-item:focus-visible {
   background: rgba(255, 255, 255, 0.08);
 }
 .episodes-menu-item[aria-current="true"] {
@@ -2739,7 +2746,7 @@ select option:checked {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: rgba(24, 24, 24, 0.95);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-toast);
   font-size: 14px;
   transform: translateX(-50%);
 }
@@ -2770,7 +2777,7 @@ select option:checked {
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
   background: var(--surface);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-sheet);
   animation: sheet-in 0.25s ease-out;
 }
 @keyframes sheet-in {
@@ -2898,8 +2905,9 @@ select option:checked {
   border-radius: 6px;
   cursor: pointer;
 }
+/* Same hover level as the menu option lists (subs, episodes) it sits beside. */
 .version:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
 }
 .version-group {
   padding: 18px 8px 8px;
@@ -3247,7 +3255,8 @@ select option:checked {
   background: var(--surface);
   cursor: pointer;
 }
-.choice:hover {
+.choice:hover,
+.choice:focus-within {
   background: var(--surface-2);
 }
 .choice:has(input:checked) {
