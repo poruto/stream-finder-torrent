@@ -130,6 +130,19 @@ _BARE_AMP_RE = re.compile(
 _ASS_TAG_RE = re.compile(r"\{\\[^}]*\}")
 _ASS_BREAK_RE = re.compile(r"\\N|\\n")
 _FONT_RE = re.compile(r"<font[^>]*>|</font>", re.IGNORECASE)
+_TAG_NAME_RE = re.compile(r"^</?\w+")  # precompiled: runs once per tag in every cue
+
+
+def _clean_lines(text: str) -> str:
+    """Strip every line, drop the empty ones (most cues are a single line)."""
+    text = text.strip()
+    if "\n" not in text:
+        return text
+    return "\n".join(line for line in (ln.strip() for ln in text.split("\n")) if line)
+
+
+def _lower_tag(match):
+    return match.group(0).lower()
 
 
 def _ms(h, m, s, ms) -> int:
@@ -154,10 +167,7 @@ def _clean_text(text: str) -> str:
     if "\\" in text:
         text = _ASS_BREAK_RE.sub("\n", text)
     if "<" not in text:
-        text = _escape(text).replace("--&gt;", "→")
-        return "\n".join(
-            line.strip() for line in text.strip().splitlines() if line.strip()
-        )
+        return _clean_lines(_escape(text).replace("--&gt;", "→"))
     text = _FONT_RE.sub("", text)
     # Escape everything except the tags WebVTT understands.
     parts = []
@@ -165,11 +175,11 @@ def _clean_text(text: str) -> str:
     for match in _ALLOWED_TAG_RE.finditer(text):
         parts.append(_escape(text[last : match.start()]))
         # Lower-case only the tag name: voice names and classes keep their case.
-        parts.append(re.sub(r"^</?\w+", lambda m: m.group(0).lower(), match.group(0)))
+        parts.append(_TAG_NAME_RE.sub(_lower_tag, match.group(0)))
         last = match.end()
     parts.append(_escape(text[last:]))
     text = "".join(parts).replace("--&gt;", "→")
-    return "\n".join(line.strip() for line in text.strip().splitlines() if line.strip())
+    return _clean_lines(text)
 
 
 def parse_cues(text: str, fps: float | None = None) -> list[tuple]:
@@ -256,14 +266,16 @@ def is_advert(text: str) -> bool:
 
 def to_webvtt(text: str, fps: float | None = None) -> str:
     """Convert subtitle text in any supported format to WebVTT, dropping advert cues."""
+    clean, advert, vtt_time = _clean_text, is_advert, _vtt_time  # per-cue hot loop
     out = ["WEBVTT", ""]
+    append = out.append
     for start, end, body in parse_cues(text, fps):
-        cleaned = _clean_text(body)
-        if not cleaned or end <= start or is_advert(cleaned):
+        cleaned = clean(body)
+        if not cleaned or end <= start or advert(cleaned):
             continue
-        out.append(f"{_vtt_time(start)} --> {_vtt_time(end)}")
-        out.append(cleaned)
-        out.append("")
+        append(f"{vtt_time(start)} --> {vtt_time(end)}")
+        append(cleaned)
+        append("")
     return "\n".join(out)
 
 
