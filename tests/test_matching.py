@@ -1,5 +1,8 @@
+import random
+
 from streamfinder.matching import (
     MatchTarget,
+    normalize_title,
     pack_kind,
     parse_release,
     release_match_score,
@@ -402,3 +405,57 @@ def test_data_saver_keeps_availability_rules():
     )
     picks = choose_picks(TorrentSearcher._rank(raw, query), saver=True, hevc=True)
     assert picks["recommended"] == "a" * 40  # the small one has too few sources
+
+
+WORDS = ["Dune", "The", "Office", "Blade", "Runner", "Part", "Two"]
+
+
+def _random_name(rng):
+    """A scene-style name built from random pieces: title.year.RRSSOURCE.CODEC-GROUP."""
+    title = " ".join(rng.choice(WORDS) for _ in range(rng.randint(1, 3)))
+    year = rng.choice([1999, 2005, 2017, 2021])
+    res_name, resolution = rng.choice([("2160p", 2160), ("1080p", 1080), ("720p", 720)])
+    source = rng.choice(["REMUX", "BluRay", "WEB-DL", "WEBRip", "HDTV", "DVD"])
+    codec_name, codec = rng.choice([("x264", "H264"), ("x265", "HEVC")])
+    group = rng.choice(["NTb", "GROUP", "XPS"])
+    name = f"{title.replace(' ', '.')}.{year}.{res_name}.{source}.{codec_name}-{group}"
+    return title, (year, resolution, source, codec, group.lower()), name
+
+
+def test_randomized_names_keep_every_field():
+    """Round-trip: whatever the composed name carries comes back out of parse_release."""
+    rng = random.Random(20261227)
+    for _ in range(300):
+        title, expected, name = _random_name(rng)
+        info = parse_release(name)
+        assert (info.year, info.resolution, info.source, info.codec, info.group) == (
+            expected
+        ), name
+        assert info.title == normalize_title(title), name
+
+
+def test_normalize_title_is_idempotent_and_similarity_stays_in_bounds():
+    rng = random.Random(99)
+    for _ in range(200):
+        candidate = " ".join(
+            rng.choice(WORDS).lower() for _ in range(rng.randint(1, 4))
+        )
+        once = normalize_title(candidate)
+        assert normalize_title(once) == once
+        expected = [rng.choice(WORDS) for _ in range(rng.randint(1, 3))]
+        sim = title_similarity(candidate, expected)
+        assert 0.0 <= sim <= 1.0, (candidate, expected, sim)
+
+
+def test_more_seeders_never_rank_lower():
+    rng = random.Random(7)
+    target = MatchTarget(titles=["Oppenheimer"], year=2023)
+    size = 2 * 1024**3
+    for _ in range(50):
+        res_name, resolution = rng.choice([("2160p", 2160), ("1080p", 1080)])
+        source = rng.choice(["WEBRip", "BluRay", "HDTV"])
+        name = f"Oppenheimer.2023.{res_name}.{source}.x264-GROUP"
+        low = score_torrent(parse_release(name), rng.randint(1, 9), size, target)
+        high = score_torrent(parse_release(name), rng.randint(500, 5000), size, target)
+        assert low is not None and high is not None, name
+        assert high > low, (name, low, high)

@@ -289,3 +289,115 @@ def test_posters_come_in_the_size_that_fits(page, width, size):
     # Rendered on the server (a row) and by app.js (My list, from a stored w500 URL).
     assert _poster_size(page, '.row[data-row="popular_movies"] .poster img') == size
     assert _poster_size(page, "#mylist-track .poster img") == size
+
+
+def test_profiles_are_listed_and_kept_apart(page):
+    """A second profile's progress and list live next to the household's default one."""
+    import json
+
+    from streamfinder import shared
+
+    def api(method, path, payload=None):
+        kwargs = (
+            {
+                "data": json.dumps(payload),
+                "headers": {"Content-Type": "application/json"},
+            }
+            if payload
+            else {}
+        )
+        response = getattr(page.request, method)(page.base_url + path, **kwargs)
+        assert response.ok, response.text()
+        return response.json()
+
+    kids = api("post", "/api/profiles", {"action": "add", "name": "Kids"})["id"]
+    listed = api("get", "/api/profiles")["profiles"]
+    assert [(p["id"], p["name"]) for p in listed] == [("", "Home"), (kids, "Kids")]
+
+    merged = api(
+        "post",
+        f"/api/shared?profile={kids}",
+        {
+            "progress": {"movie:100": {"position": 60, "updated": 1000}},
+            "list": [
+                {
+                    "key": "movie:100",
+                    "id": 100,
+                    "type": "movie",
+                    "title": "Test Movie",
+                    "url": "/movie/100",
+                    "added": 2000,
+                }
+            ],
+        },
+    )
+    assert merged["progress"]["movie:100"]["position"] == 60
+    api("post", "/api/shared", {"progress": {"movie:101": {"updated": 500}}})
+
+    kids_get = api("get", f"/api/shared?profile={kids}")
+    assert (
+        "movie:100" in kids_get["progress"] and "movie:101" not in kids_get["progress"]
+    )
+    plain = api("get", "/api/shared")
+    assert "movie:101" in plain["progress"] and "movie:100" not in plain["progress"]
+
+    stored = shared._read()
+    assert stored["profiles"][kids]["name"] == "Kids"
+    assert set(stored["data"][kids]) == {"progress", "list", "listRemoved"}
+
+
+def test_notification_test_send_reaches_the_channel(page, tmp_path, monkeypatch):
+    """The Settings page's channels: saving an ntfy URL and sending a test through it."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qs, urlparse
+
+    from streamfinder import config
+
+    monkeypatch.setattr(config, "SETTINGS_FILE", str(tmp_path / "notify.env"))
+    monkeypatch.setattr(config, "NOTIFY_NTFY_URL", "")
+    received = []
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            received.append((self.path, self.rfile.read(length).decode()))
+            body = b'{"id":"test"}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    sink = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    sink.daemon_threads = True
+    thread = threading.Thread(target=sink.serve_forever, daemon=True)
+    thread.start()
+    try:
+        page.login_admin()
+        result = page.request.post(
+            page.base_url + "/api/notify",
+            data=json.dumps(
+                {
+                    "ntfy_url": f"http://127.0.0.1:{sink.server_port}/topic",
+                    "test": True,
+                }
+            ),
+            headers={"Content-Type": "application/json"},
+        ).json()
+        assert result["success"] and result["telegram"] is False
+        assert result["ntfy"] == f"http://127.0.0.1:{sink.server_port}/topic"
+        assert len(received) == 1
+        path, body = received[0]
+        query = parse_qs(urlparse(path).query)
+        assert query["title"] == ["StreamFinder"] and query["tags"] == ["tv"]
+        assert "Notifications work" in body
+    finally:
+        sink.shutdown()
+        sink.server_close()

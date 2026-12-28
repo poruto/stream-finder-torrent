@@ -147,6 +147,7 @@ def tmdb_data(today: datetime.date | None = None) -> dict[str, dict]:
         "/tv/top_rated": shows,
         "/discover/movie": movies,
         "/discover/tv": shows,
+        "/search/multi": {"results": [movie, show], "page": 1, "total_pages": 1},
         "/genre/movie/list": {"genres": [{"id": 18, "name": "Drama"}]},
         "/genre/tv/list": {"genres": [{"id": 18, "name": "Drama"}]},
         f"/movie/{MOVIE_ID}": detail(
