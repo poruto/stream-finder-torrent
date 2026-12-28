@@ -108,9 +108,30 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
    Tests added in tests/test_search.py: same title with a different runtime is one cache hit;
    600 distinct searches keep `len(_cache) <= 501`. Suite: 1204 passed.
 
-13. [ ] Provider-failure e2e: with fakes from tests/e2e/conftest.py, simulate a provider returning
-   429 then a healthy mirror; assert results still arrive (failover + promotion path in providers.py)
-   and the UI shows no error toast for transient failures.
+13. [x] Provider-failure e2e (done 2026-12-28): new tests/e2e/test_e2e_provider_failover.py —
+   a real YTSProvider over two local mirrors: one answers 429 always, one serves YTS-shaped JSON.
+   Asserts the busy mirror was asked (and urllib3-retried once), the healthy one answered and was
+   promoted to front (`provider.mirrors[0]`), the versions sheet lists the release with a recommended
+   pick, no toast/message for the transient failure, and a second search keeps the promoted order.
+   Suite: 1205 passed.
+
+Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design**.
+
+14. [ ] Perf — home page load: measure in e2e Chromium (request count/bytes, render-blocking
+   fonts/CSS/images, LCP-ish timing), save the baseline in `.qwen/tmp/`, then fix what it shows
+   (lazy-loading below the fold, font display strategy, preconnect hints) and re-measure.
+
+15. [ ] UX — loading & empty states: audit every async surface (home rows, search, versions
+   sheet, episode lists, notifications) for consistent spinner/skeleton treatment and helpful
+   hint text; fix outliers and pin the behaviour with Playwright assertions.
+
+16. [ ] Design — CSS token pass: inventory spacing/color/radius/shadow values across app.css and
+   component styles, fold duplicates into custom properties on `:root`, replace one-off values;
+   visual check via e2e screenshots stays green (a11y landmark tests included).
+
+17. [ ] A11y/UX — keyboard journey + reduced motion: a keyboard-only run home → search → play →
+   close with visible focus throughout, and honour `prefers-reduced-motion` for the carousel,
+   player fades and spinner animations; verify both in tests/e2e.
 
 When every box is ticked again, regenerate this list from fresh findings and keep numbering up.
 
@@ -160,3 +181,10 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   check plus a coarse `len > 500: clear()`. Existing tests to extend live in tests/test_search.py
   with its own FakeProvider/`searcher` fixture and QUERY constant; time travel there is done by
   monkeypatching `search_module.time.monotonic`. Last queue task left: 13 (provider-failure e2e).
+- 2026-12-28 (task 13): failover facts — `Provider.request()` walks `self.mirrors` in order;
+  the requests `Retry(total=1, status_forcelist=[429,...])` retries a GET once (0.3 s backoff)
+  before the provider moves to the next mirror, then promotes the winner to the front. e2e tests
+  can reuse helpers across files (`from .test_e2e_player import start_movie, wait_playing`) and
+  reach services via the `app_server` fixture (`app_server["services"]`). User set the priority
+  on 2026-12-28: optimization, UX, design — tasks 14–17 follow it; keep that lens when the queue
+  is regenerated again. Next fire starts at task 14 (home page load perf).
