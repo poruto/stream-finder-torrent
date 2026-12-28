@@ -81,9 +81,26 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
    patch, other bumps patch, `type!:` bumps major). Suite: 1201 passed (markdown-only change).
    Suggested commit: `docs(readme): version-numbering example matches the counting rule`.
 
-9. [ ] Queue empty next fire: propose fresh improvement tasks here (e.g. a gate that runs ruff +
-   pytest and only fires on failure, an e2e smoke for the player, or dependency/security sweep)
-   and keep the loop moving.
+9. [x] Queue empty next fire (done 2026-12-28): queue refreshed with tasks 10–13 below.
+
+10. [ ] Dependency & security sweep: run `py -m pip list --outdated` and a known-CVE check
+   (pip-audit if installable, else match versions against advisories manually); bump safe patch
+   updates in requirements.txt/.txt-dev and note anything breaking with a migration plan.
+
+11. [ ] Player e2e smoke: Playwright test on /watch — open a title, assert video element and
+   controls appear, toggle subtitles on/off, verify the layer focus-return behaviour from
+   core.js still works after any refactor. Extend tests/e2e/ following test_e2e_a11y.py style.
+
+12. [ ] Search-cache audit: cache key omits runtime/local_titles/ambiguous/countries (they derive
+   from title+media_type, verified 2026-12-27) — document that invariant in a comment next to the
+   cache key, add a test pinning same-title-different-runtime hits, and check TTL/LRU eviction
+   bounds so the cache cannot grow unbounded.
+
+13. [ ] Provider-failure e2e: with fakes from tests/e2e/conftest.py, simulate a provider returning
+   429 then a healthy mirror; assert results still arrive (failover + promotion path in providers.py)
+   and the UI shows no error toast for transient failures.
+
+When every box is ticked again, regenerate this list from fresh findings and keep numbering up.
 
 ## Findings log (append per fire)
 
@@ -109,3 +126,7 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
   the conftest Page wrapper. Carousel geometry at 700px: row-track columns are 31vw, gutter
   clamp(16px,4vw,60px) — three posters overflow by ~20px, enough to exercise both arrows.
   Next: task 8, docs & versioning sanity.
+- 2026-12-28 (task 9): queue regenerated — tasks 10–13 (dependency sweep, player e2e smoke,
+  search-cache audit, provider-failure e2e). State at refresh: all of tasks 1–8 ticked, suite at
+  1201 passed. Next fire starts at task 10; when the queue empties again, regenerate from fresh
+  findings instead of re-using these ideas.
