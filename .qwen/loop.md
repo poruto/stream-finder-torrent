@@ -86,9 +86,11 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
 
 9. [x] Queue empty next fire (done 2026-12-28): queue refreshed with tasks 10–13 below.
 
-10. [ ] Dependency & security sweep: run `py -m pip list --outdated` and a known-CVE check
-   (pip-audit if installable, else match versions against advisories manually); bump safe patch
-   updates in requirements.txt/.txt-dev and note anything breaking with a migration plan.
+10. [x] Dependency & security sweep (done 2026-12-28): pip-audit found PYSEC advisories in
+   flask 3.1.1, python-dotenv 1.1.0, requests 2.32.5 — bumped to 3.1.3 / 1.2.5 / 2.34.2 in
+   requirements.txt; re-audit clean except pillow 13.0.0 (CVE-2026-137940, transitive via
+   ImageIO/pystray/scikit-image, no fixed release yet — re-check next sweep). gunicorn left at
+   23.0.0 (latest 27 is a big jump; only bump deliberately later). Suite: 1201 passed.
 
 11. [ ] Player e2e smoke: Playwright test on /watch — open a title, assert video element and
    controls appear, toggle subtitles on/off, verify the layer focus-return behaviour from
@@ -133,3 +135,10 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   search-cache audit, provider-failure e2e). State at refresh: all of tasks 1–8 ticked, suite at
   1201 passed. Next fire starts at task 10; when the queue empties again, regenerate from fresh
   findings instead of re-using these ideas.
+- 2026-12-28 (task 10): pip-audit usage that works here: `py -m pip_audit -r requirements.txt
+  -r requirements-dev.txt --progress-spinner off` (plain env audit errors on `--disable-pip`
+  without `-r`). pillow shows up only as a transitive dep (ImageIO/pystray/scikit-image);
+  13.0.0 is the newest release, so CVE-2026-137940 has nothing to bump to yet — re-check on the
+  next sweep and only pin pillow in requirements.txt if a fixed version ships. pytest run took
+  107 s this time (was ~86–90 s) after the dependency bumps; still well under two minutes.
+  Next fire starts at task 11 (player e2e smoke).
