@@ -146,9 +146,15 @@ Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design
    shadows stay per-component because none repeated enough. Visual gate green: all 157 e2e tests
    (a11y landmarks, phone-fit widths, carousel geometry) plus the full suite — 1207 passed.
 
-17. [ ] A11y/UX — keyboard journey + reduced motion: a keyboard-only run home → search → play →
-   close with visible focus throughout, and honour `prefers-reduced-motion` for the carousel,
-   player fades and spinner animations; verify both in tests/e2e.
+17. [x] A11y/UX — keyboard journey + reduced motion (done 2026-12-28): new e2e
+   `test_keyboard_journey_home_to_player_and_back` — "/" focuses the header search, typing shows
+   suggestions, ArrowDown+Enter opens a film page, Tab reaches #play-btn (asserts the solid 2px
+   focus ring), Enter plays, Escape closes and hands focus back. New e2e
+   `test_reduced_motion_stills_animations_and_scrolls_instantly` — with the media emulated, the
+   carousel arrow scrolls instantly (app.js now picks scrollBy behavior via matchMedia) and nav's
+   transition collapses (<1ms; Chromium prints it as "1e-05s", so compare numerically). A
+   blanket `@media (prefers-reduced-motion: reduce)` block in app.css pins animation-duration
+   0.01ms/iteration 1 + transition-duration for player fades and spinners. Suite: 1209 passed.
 
 When every box is ticked again, regenerate this list from fresh findings and keep numbering up.
 
@@ -226,3 +232,12 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   rules like `border-radius: 12px 12px 0 0` keep their extra corners untouched. New tokens live
   next to `--radius` in `:root`; reuse them (don't add new ones) when styling future components.
   Next fire starts at task 17 (keyboard journey + reduced motion).
+- 2026-12-28 (task 17): keyboard-journey recipe that worked: `page.keyboard.press("/")` focuses
+  the header search (the app's own shortcut), Enter on a suggestion navigates, then Tab-loop until
+  `activeElement.id == 'play-btn'`, and one Escape closes the player with focus returned — the
+  player's keydown handler in controls.js owns Escape (sheet → menus → player). Reduced-motion
+  facts: `page.emulate_media(reduced_motion="reduce")` flips matchMedia live, so JS can branch on
+  it per action; computed transitionDuration prints as "1e-05s" in Chromium — parse floats, don't
+  compare strings. All of tasks 14–17 are now ticked: regenerate the queue next fire (tasks 18+,
+  keep numbering up) from fresh findings with the optimization/UX/design lens. Next fire starts
+  at the queue regeneration.

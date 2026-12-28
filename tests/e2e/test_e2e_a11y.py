@@ -4,6 +4,7 @@ the carousel arrows and the phone tabbar."""
 import pytest
 
 from . import fakes
+from .test_e2e_player import wait_playing
 
 pytest.importorskip("playwright.sync_api")
 
@@ -112,6 +113,71 @@ def test_show_page_lists_episodes_with_names(page):
     assert page.locator(".episodes-head .muted").inner_text().strip() == "Season 1"
     # The hero's Play button names the episode it would start with.
     page.wait_for_function("!document.getElementById('play-btn').disabled")
+
+
+def test_keyboard_journey_home_to_player_and_back(media_page):
+    """Keyboard only: home -> search suggestions -> film page -> player -> closed again."""
+    page = media_page
+    page.open("/")
+
+    # "/" focuses the header search; typing narrows to the suggestion list.
+    page.keyboard.press("/")
+    assert page.evaluate("document.activeElement.id") == "nav-search-input"
+    page.keyboard.type("Test")
+    page.wait_for_function("!document.getElementById('suggest').hidden")
+    page.keyboard.press("ArrowDown")
+    first = page.locator("#suggest .suggest-item").first
+    assert first.get_attribute("aria-selected") == "true"
+
+    # Enter opens the highlighted suggestion (the film's detail page).
+    href = first.get_attribute("href")
+    page.keyboard.press("Enter")
+    page.wait_for_function("(h) => location.pathname === h", arg=href)
+    page.wait_for_function("!document.getElementById('play-btn').disabled")
+
+    # Tab reaches the Play button with a visible ring; Enter opens the player.
+    for _ in range(40):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.id") == "play-btn":
+            break
+    else:
+        pytest.fail("Tab never reached the play button")
+    outline = page.evaluate(
+        """() => { const s = getComputedStyle(document.activeElement);
+            return [s.outlineStyle, s.outlineWidth]; }"""
+    )
+    assert outline == ["solid", "2px"]
+    page.keyboard.press("Enter")
+    page.locator("#player").wait_for(state="visible")
+    wait_playing(page)
+
+    # Escape closes the player and hands focus back to the Play button.
+    page.keyboard.press("Escape")
+    page.locator("#player").wait_for(state="hidden")
+    assert (
+        page.evaluate("document.activeElement && document.activeElement.id")
+        == "play-btn"
+    )
+
+
+def test_reduced_motion_stills_animations_and_scrolls_instantly(page):
+    page.set_viewport_size({"width": 700, "height": 900})
+    page.open("/")
+    page.emulate_media(reduced_motion="reduce")
+    assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+
+    row = page.locator('.row[data-row="trending"]')
+    nxt = row.locator(".row-arrow.next")
+    nxt.click()
+    page.wait_for_function(
+        """() => document.querySelector('.row[data-row="trending"] .row-track').scrollLeft > 0"""
+    )
+
+    # Transitions collapse to one instant step (this is what the player fades use).
+    duration = page.evaluate(
+        "getComputedStyle(document.getElementById('nav')).transitionDuration"
+    )
+    assert float(duration.rstrip("s")) < 0.001, duration
 
 
 def test_phone_tabbar_replaces_header_nav(phone):

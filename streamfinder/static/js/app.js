@@ -635,7 +635,10 @@
     const page = (dir) =>
       track.scrollBy({
         left: dir * track.clientWidth * 0.85,
-        behavior: "smooth",
+        // Reduced motion: the carousel jumps to its place instead of gliding.
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
       });
     prev.addEventListener("click", () => page(-1));
     next.addEventListener("click", () => page(1));
