@@ -71,8 +71,19 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
    `/search/multi` answer. Verified live: header nav-links vs tabbar are complementary via the
    760px media query; arrows hide/show correctly at both ends. Suite: 1201 passed.
    Suggested commit: `fix(a11y): skip-link focus, combobox activedescendant and e2e audit`.
-8. [ ] Docs & versioning sanity: README vs actual feature list, `.env.example` completeness,
-   installer scripts still match the repo layout.
+8. [x] Docs & versioning sanity (done 2026-12-28): audited — provider list in README matches
+   config.py exactly (YTS, EZTV, Pirate Bay, Knaben, Torrents-CSV, Torrentio, SkTorrent);
+   every env var in config.py is documented in `.env.example` (`WHISPER_DIR` read in
+   library.py/whisper_models.py, `SETTINGS_FILE` meta-config with `.env` default); installers
+   reference only `requirements.txt`/`app.py`, no stale paths after the i18n/catalog split;
+   windows/ ships control.py, launcher.cs, build-release.ps1 as claimed. Fixed: README version
+   example used stale hardcoded digits — now mirrors version.py (`feat:` bumps minor and resets
+   patch, other bumps patch, `type!:` bumps major). Suite: 1201 passed (markdown-only change).
+   Suggested commit: `docs(readme): version-numbering example matches the counting rule`.
+
+9. [ ] Queue empty next fire: propose fresh improvement tasks here (e.g. a gate that runs ruff +
+   pytest and only fires on failure, an e2e smoke for the player, or dependency/security sweep)
+   and keep the loop moving.
 
 ## Findings log (append per fire)
 
