@@ -156,6 +156,23 @@ Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design
    blanket `@media (prefers-reduced-motion: reduce)` block in app.css pins animation-duration
    0.01ms/iteration 1 + transition-duration for player fades and spinners. Suite: 1209 passed.
 
+Regenerated queue (2026-12-28, second pass) — lens stays **optimization, UX, design**.
+
+18. [ ] Perf — self-host the fonts: fetch Bebas Neue + Onest woff2 files into `static/fonts/`,
+   declare `@font-face` (font-display: swap) in app.css and preload the two faces used first;
+   drop the googleapis/gstatic links and preconnects from base.html. Re-run the perf e2e — FCP
+   must stay ≈150 ms or improve, and repeat visits lose one cross-origin hop.
+19. [ ] Perf — player startup: measure click-to-playing in e2e Chromium (resource + paint
+   timings around `start_movie`), save a baseline like `.qwen/tmp/home_perf.txt`, then fix the
+   bottleneck it shows (parallel torrent/subtitle fetches, spinner hand-off) and re-measure.
+20. [ ] UX — Media Session API: lock-screen/remote metadata (title, poster art) and action
+   handlers (play/pause/seek/next) while a video plays; audit the TV-remote key matrix (arrows
+   seek, Enter opens menus, Back/Escape closes) and close the gaps found. Verify both in e2e.
+21. [ ] Design — screenshot baselines + shadow tokens: capture home/search/movie pages via e2e
+   into `.qwen/tmp/screens/` for diffs, fold the repeated player/sheet box-shadows into
+   `--shadow-*` tokens on `:root`, and audit `:hover`/`:focus-visible` treatment across nav,
+   rows and sheets so one component doesn't drift from another.
+
 When every box is ticked again, regenerate this list from fresh findings and keep numbering up.
 
 ## Findings log (append per fire)
@@ -241,3 +258,10 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   compare strings. All of tasks 14–17 are now ticked: regenerate the queue next fire (tasks 18+,
   keep numbering up) from fresh findings with the optimization/UX/design lens. Next fire starts
   at the queue regeneration.
+- 2026-12-28 (queue regen): tasks 14–17 all ticked; new pass 18–21 above. Facts that shaped it:
+  the perf e2e pattern (raw context + baseline file in `.qwen/tmp/`) proved itself and is reused
+  by task 19; base.html still pulls fonts from googleapis/gstatic despite preconnects — task 18
+  self-hosts them. e2e helpers for reuse: `start_movie`/`start_show`/`wait_playing` in
+  test_e2e_player.py, `_new_page(browser, base_url, request, viewport)` in conftest, and
+  `page.emulate_media(...)` for preference flips mid-test. Next fire starts at task 18
+  (self-host the fonts).
