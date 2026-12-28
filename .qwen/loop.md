@@ -168,9 +168,16 @@ Regenerated queue (2026-12-28, second pass) — lens stays **optimization, UX, d
    so the fonts queue ahead of the render-blocking app.css) — dropped them; final **FCP/LCP 148 ms**,
    matching baseline, requests 14–15 all local, repeat visits lose the cross-origin hop. Suite:
    1209 passed. Server runs live at http://127.0.0.1:5000 for visual checks.
-19. [ ] Perf — player startup: measure click-to-playing in e2e Chromium (resource + paint
-   timings around `start_movie`), save a baseline like `.qwen/tmp/home_perf.txt`, then fix the
-   bottleneck it shows (parallel torrent/subtitle fetches, spinner hand-off) and re-measure.
+19. [x] Perf — player startup (done 2026-12-28): new e2e `test_player_startup_timing` measures
+   click → first playing frame in Chromium (t0 on the button's click, t1 on the video's first
+   `playing` event) and writes `.qwen/tmp/player_perf.txt`: total, request count, payload, a
+   per-URL timeline with start offsets and a wrapped-fetch log. Baseline chain: POST /api/play
+   fires at the click (the hero already cached the version search on page load), then the
+   torrent-stats poll, subtitles/find and the stream fetch all go out within ~12 ms and the VTT
+   at +23; first picture at 67–147 ms depending on incidental font/poster fetches. Fixed the
+   remaining serial part in core.js: the ffprobe and the resume keyframe (each a round trip) now
+   run in one Promise.all instead of probe → startConverted → keyframe, so converted resumes save
+   a round trip; seek/audio-switch/heal paths keep fetching their own keyframe. Suite: 1210 passed.
 20. [ ] UX — Media Session API: lock-screen/remote metadata (title, poster art) and action
    handlers (play/pause/seek/next) while a video plays; audit the TV-remote key matrix (arrows
    seek, Enter opens menus, Back/Escape closes) and close the gaps found. Verify both in e2e.
@@ -281,3 +288,12 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   in `.qwen/tmp/` (gf_fetch.py wrote the @font-face block into gf_faces.css). Dev server: background
   `py app.py` → http://127.0.0.1:5000 (HOST/PORT from config/.env); user wants it running for real-time
   checks. Next fire starts at task 19 (player startup perf).
+- 2026-12-28 (task 19): player-startup facts — refreshHero() calls findVersions(target) during page
+  load, so a Play click never waits for the search; the click chain is /api/play → torrent-stats
+  poll + subtitles/find + video-src fetch in parallel → VTT. For exact ordering, wrap window.fetch
+  in the test and log `performance.now()` offsets — resource entries alone don't show call order,
+  and video stream entries report tiny durations (they end when the first chunk lands).
+  startConverted now takes an optional third arg `prefetchedKeyframe` (play() passes what its
+  Promise.all fetched; seekTo/switchAudio/healConverted omit it and fetch their own). Static JS/CSS
+  edits reach the running dev server on refresh — only Python changes need a restart. Next fire
+  starts at task 20 (Media Session API + TV-remote key matrix audit).
