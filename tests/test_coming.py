@@ -1,5 +1,5 @@
 from streamfinder import create_app, i18n
-from streamfinder.views import card, coming_label
+from streamfinder.catalog import card, coming_label
 
 
 def label(date, lang="en"):

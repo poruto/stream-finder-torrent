@@ -7,9 +7,10 @@ shared.py, library.py, notify.py and upcoming.py.
 from flask import Blueprint, jsonify, request
 
 from .api_helpers import as_int, parse_media_type
+from .catalog import browse_filters, browse_page, search_items
 from .playback import search_query  # noqa: F401 - the notifier's and older imports
 from .services import services
-from .views import browse_filters, browse_page, search_items, season_episodes
+from .views import season_episodes
 
 api = Blueprint("api", __name__, url_prefix="/api")
 

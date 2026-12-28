@@ -27,10 +27,10 @@ from flask import Blueprint, jsonify, request
 
 from . import config
 from .api_helpers import id_list
+from .catalog import cards
 from .i18n import t, tmdb_locale
 from .services import services
 from .tmdb import TMDBError
-from .views import cards
 
 logger = logging.getLogger(__name__)
 

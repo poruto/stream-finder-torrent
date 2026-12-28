@@ -220,10 +220,12 @@ streamfinder/
   transcode.py          ffmpeg: probing, audio conversion, speech detection
   subtitles/            sources, sync, translation, AI subtitles, Whisper models
   tmdb.py, imdb.py      metadata and ratings
-  i18n.py               English and Czech texts
+  i18n.py, locales/     English and Czech texts (one file per language)
+  catalog.py            browse/search layer shared by the pages and the JSON API
   version.py            version from the commit history
 windows/                Windows tray app and service (control.py, launcher.cs, build-release.ps1)
 install.sh, update.sh   Docker install on Linux; docker-up.sh starts the containers
+mac-install.sh          macOS launchd agents and the streamfinder command
 termux-install.sh       Android
 install-whisper.sh      local Whisper on Linux/Termux
 ```

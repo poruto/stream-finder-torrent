@@ -14,10 +14,10 @@ from flask import Blueprint, jsonify, redirect, render_template, url_for
 
 from . import config
 from .api_helpers import id_list
+from .catalog import detail_url
 from .i18n import tmdb_locale
 from .services import services
 from .tmdb import TMDBError, image_url
-from .views import detail_url
 
 upcoming_bp = Blueprint("upcoming", __name__)
 

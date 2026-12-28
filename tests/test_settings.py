@@ -10,9 +10,9 @@ from dotenv import dotenv_values
 from flask import Flask
 
 from streamfinder import auth, config, i18n, version
+from streamfinder.catalog import BROWSE_LANGUAGES, BROWSE_SORTS
 from streamfinder.subtitles.whisper_models import MODELS as WHISPER_MODELS
 from streamfinder.version import from_subjects
-from streamfinder.views import BROWSE_LANGUAGES, BROWSE_SORTS
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "streamfinder"

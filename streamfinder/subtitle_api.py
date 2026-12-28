@@ -17,6 +17,7 @@ from .api_helpers import (
     torrserver_error,
 )
 from .caching import LRU
+from .catalog import year_of
 from .i18n import t
 from .services import services
 from .subtitles.sync import (
@@ -30,7 +31,6 @@ from .subtitles.sync import (
 )
 from .subtitles.transcribe import OVERLAP, TranscribeError, _language_code
 from .torrserver import TorrServerError
-from .views import year_of
 
 logger = logging.getLogger(__name__)
 subtitle_api = Blueprint("subtitle_api", __name__, url_prefix="/api")

@@ -20,6 +20,7 @@ from .api_helpers import (
     torrent_file,
     torrserver_error,
 )
+from .catalog import year_of
 from .i18n import t
 from .matching import normalize_title
 from .services import services
@@ -32,7 +33,6 @@ from .torrserver import (
     video_files,
 )
 from .transcode import TranscoderBusy
-from .views import year_of
 
 logger = logging.getLogger(__name__)
 playback = Blueprint("playback", __name__, url_prefix="/api")
