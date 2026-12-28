@@ -937,6 +937,27 @@ def test_expired_cache_is_searched_again(searcher, monkeypatch):
     assert provider.calls == 2
 
 
+def test_same_title_with_a_different_runtime_hits_the_cache(searcher):
+    provider = FakeProvider("Good", [raw("Dune.2021.1080p.WEB", "a")])
+    searcher.providers = [provider]
+    first = searcher.search(QUERY)
+    # Runtime and the TMDB-derived fields (titles, local_titles, ambiguous, countries)
+    # stay out of the cache key: a re-query with another runtime is one hit.
+    second = searcher.search(
+        SearchQuery(title="Dune", titles=["Dune"], year=2021, runtime=155)
+    )
+    assert provider.calls == 1 and second["cached"]
+    assert second["results"] == first["results"]
+
+
+def test_cache_stays_within_its_size_bound(searcher):
+    provider = FakeProvider("Good", [raw("Dune.2021.1080p.WEB", "a")])
+    searcher.providers = [provider]
+    for n in range(600):  # distinct keys push the dict past its clear threshold
+        searcher.search(SearchQuery(title=f"Film {n}", titles=[f"Film {n}"], year=2021))
+    assert len(searcher._cache) <= 501
+
+
 def test_result_count_is_limited(searcher, monkeypatch):
     monkeypatch.setattr(search_module.config, "MAX_TORRENT_RESULTS", 3)
     letters = "abcdef"

@@ -100,10 +100,13 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
    then Czech again → exactly one showing track. Suite: 1202 passed. (Note: there is no /watch
    route — the player lives on /movie/<id> and /show/<id> via detail.html.)
 
-12. [ ] Search-cache audit: cache key omits runtime/local_titles/ambiguous/countries (they derive
-   from title+media_type, verified 2026-12-27) — document that invariant in a comment next to the
-   cache key, add a test pinning same-title-different-runtime hits, and check TTL/LRU eviction
-   bounds so the cache cannot grow unbounded.
+12. [x] Search-cache audit (done 2026-12-28): `SearchQuery.cache_key()` in torrents/search.py now
+   carries a docstring listing the omitted fields (titles, imdb_id, runtime, season_episodes/
+   total_episodes, local_titles, ambiguous, countries) and why they can't disagree between
+   identical keys. Bounds confirmed: 15-min TTL per entry + whole-dict clear past 500 entries;
+   new hygiene — an expired entry is deleted on the next miss so stale keys don't linger.
+   Tests added in tests/test_search.py: same title with a different runtime is one cache hit;
+   600 distinct searches keep `len(_cache) <= 501`. Suite: 1204 passed.
 
 13. [ ] Provider-failure e2e: with fakes from tests/e2e/conftest.py, simulate a provider returning
    429 then a healthy mirror; assert results still arrive (failover + promotion path in providers.py)
@@ -152,3 +155,8 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   is labelled "Off" (en) / "Vypnuto" (cs); recommended rows are named by language ("Czech",
   "English") because settings.primary defaults to the first of subtitle_defaults. Next fire
   starts at task 12 (search-cache audit).
+- 2026-12-28 (task 12): the torrent result cache is `TorrentSearcher._cache` (dict of
+  key -> (expiry, result)) in torrents/search.py — not the LRU class; bounds come from the TTL
+  check plus a coarse `len > 500: clear()`. Existing tests to extend live in tests/test_search.py
+  with its own FakeProvider/`searcher` fixture and QUERY constant; time travel there is done by
+  monkeypatching `search_module.time.monotonic`. Last queue task left: 13 (provider-failure e2e).

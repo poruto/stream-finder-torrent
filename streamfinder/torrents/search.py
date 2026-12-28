@@ -210,6 +210,10 @@ class SearchQuery:
         return [title]
 
     def cache_key(self) -> tuple:
+        """Key for TorrentSearcher's result cache. Fields left out on purpose — titles,
+        imdb_id, runtime, season_episodes/total_episodes, local_titles, ambiguous and
+        countries — all derive from title + media_type (and year) through TMDB when the
+        query is built in playback.py, so two identical keys can never disagree on them."""
         return (
             self.title.lower(),
             self.media_type,
@@ -441,7 +445,10 @@ class TorrentSearcher:
         key = query.cache_key()
         with self._lock:
             cached = self._cache.get(key)
-        if cached and cached[0] > time.monotonic():
+            fresh = bool(cached) and cached[0] > time.monotonic()
+            if not fresh and cached is not None:
+                del self._cache[key]  # expired: forget it so stale keys don't linger
+        if fresh:
             return {**cached[1], "cached": True}
 
         started = time.monotonic()
