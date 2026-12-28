@@ -349,3 +349,82 @@ def test_keyboard_controls(media_page):
     page.keyboard.press("Escape")
     page.locator("#player").wait_for(state="hidden")
     assert page.url.endswith(f"/movie/{fakes.MOVIE_ID}")
+
+
+# -- startup timing ---------------------------------------------------------------------
+
+
+def test_player_startup_timing(media_page):
+    """Click-to-playing budget with a per-request breakdown; the numbers land in
+    .qwen/tmp/player_perf.txt so player-startup changes can be compared."""
+    from pathlib import Path
+
+    page = media_page
+    page.open(f"/movie/{fakes.MOVIE_ID}")
+    page.wait_for_function("!document.getElementById('play-btn').disabled")
+    # t0 at the click, t1 at the first playing event; everything fetched after t0 belongs
+    # to this startup.
+    page.evaluate(
+        """() => {
+            const video = document.getElementById("video");
+            window.__startup = { t0: null, t1: null, log: [] };
+            const realFetch = window.fetch;
+            window.fetch = (url, options) => {
+                window.__startup.log.push(
+                    `${(options && options.method) || "GET"} ${String(url).split("?")[0]} @+${window.__startup.t0 === null ? "-" : Math.round(performance.now() - window.__startup.t0)}ms`);
+                return realFetch(url, options);
+            };
+            document.getElementById("play-btn").addEventListener("click", () => {
+                window.__startup.t0 = performance.now();
+            }, { once: true });
+            video.addEventListener("playing", () => {
+                if (window.__startup.t1 === null) window.__startup.t1 = performance.now();
+            }, { once: true });
+        }"""
+    )
+    page.locator("#play-btn").click()
+    page.wait_for_function(
+        "window.__startup && window.__startup.t0 !== null && window.__startup.t1 !== null",
+        timeout=20_000,
+    )
+    metrics = page.evaluate(
+        """() => {
+            const { t0, t1 } = window.__startup;
+            const res = performance.getEntriesByType("resource")
+                .filter(r => r.startTime >= t0);
+            const bytes = r => r.transferSize || r.encodedBodySize || 0;
+            // Each URL once, with its LAST fetch: the stream restarts keep only the one that matters.
+            const byUrl = new Map();
+            for (const r of res) {
+                const key = r.name.replace(location.origin, "").split("?")[0];
+                byUrl.set(key, { at: Math.round(r.startTime - t0), ms: Math.round(r.duration),
+                                 kb: Math.round(bytes(r) / 1024) });
+            }
+            return {
+                click_to_playing_ms: Math.round(t1 - t0),
+                requests: res.length,
+                total_kb: Math.round(res.reduce((s, r) => s + bytes(r), 0) / 1024),
+                timeline: [...byUrl].map(([url, v]) =>
+                    `${url} +${v.at}ms took ${v.ms}ms ${v.kb}kb`),
+                fetchLog: window.__startup.log.map(line => line.replace("@+-ms", "@click")),
+            };
+        }"""
+    )
+
+    assert metrics["click_to_playing_ms"] > 0
+    assert metrics["requests"] >= 3
+    lines = [
+        f"{k}: {v}" for k, v in metrics.items() if k not in ("timeline", "fetchLog")
+    ]
+    lines += [
+        "",
+        "startup requests:",
+        *metrics["timeline"],
+        "",
+        "fetch log:",
+        *metrics["fetchLog"],
+    ]
+    Path(".qwen/tmp").mkdir(parents=True, exist_ok=True)
+    Path(".qwen/tmp/player_perf.txt").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
