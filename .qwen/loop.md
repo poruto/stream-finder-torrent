@@ -138,9 +138,13 @@ Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design
    `test_search_busy_results_and_failure_states`: slow route → busy appears and clears, fresh
    heading; failing route → retry hint visible; retyping restores both. Suite: 1207 passed.
 
-16. [ ] Design — CSS token pass: inventory spacing/color/radius/shadow values across app.css and
-   component styles, fold duplicates into custom properties on `:root`, replace one-off values;
-   visual check via e2e screenshots stays green (a11y landmark tests included).
+16. [x] Design — CSS token pass (done 2026-12-28): counted every repeated value in app.css with
+   a throwaway script, then folded the duplicates into `:root`: `--radius-sm/-md/-lg` (4/8/12px),
+   `--pill` (999px), `--space-2xs/s/m/l` (2/8/12/16px) and a `var(--brand)` fallback for the
+   profile badge — 104 declarations replaced, values visually identical. One-offs left alone on
+   purpose (gap 10px/14px, radii 3/14/16px, font sizes) rather than force-fitting a scale;
+   shadows stay per-component because none repeated enough. Visual gate green: all 157 e2e tests
+   (a11y landmarks, phone-fit widths, carousel geometry) plus the full suite — 1207 passed.
 
 17. [ ] A11y/UX — keyboard journey + reduced motion: a keyboard-only run home → search → play →
    close with visible focus throughout, and honour `prefers-reduced-motion` for the carousel,
@@ -216,3 +220,9 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   blocking `time.sleep` inside a sync handler is a clean way to simulate latency. Note: when
   inserting a test above a parametrized one, keep the decorator adjacent to its def or pytest
   attaches it to the wrong function. Next fire starts at task 16 (CSS token pass).
+- 2026-12-28 (task 16): counting CSS values first paid off — a collections.Counter script over
+  app.css showed exactly which repeats were worth tokens (radius/gap families) and which weren't
+  (shadows, one-off radii). Replace with the *full* declaration incl. trailing `;` so multi-value
+  rules like `border-radius: 12px 12px 0 0` keep their extra corners untouched. New tokens live
+  next to `--radius` in `:root`; reuse them (don't add new ones) when styling future components.
+  Next fire starts at task 17 (keyboard journey + reduced motion).
