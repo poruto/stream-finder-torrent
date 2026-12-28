@@ -91,6 +91,7 @@
     const text = t(ai.kind.waiting(ai));
     const node = $("ai-status-text");
     if (node.textContent !== text) node.textContent = text;
+    if (box.title !== text) box.title = text; // the pill shows only badge + dots
   }
 
   function aiTick() {

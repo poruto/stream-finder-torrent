@@ -2676,26 +2676,40 @@ select option:checked {
   justify-content: center;
   gap: var(--space-m);
 }
+/* AI / subtitle-sync activity: a small pill in the top-right corner, clear of the
+   captions at the bottom. Aligned with the player's top bar (16px pad, 44px buttons). */
 .ai-status {
   position: absolute;
-  left: 50%;
-  bottom: 28px;
+  top: calc(25px + env(safe-area-inset-top));
+  right: var(--player-pad-right);
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: var(--space-s);
-  padding: 7px 14px 7px 10px;
+  padding: 5px 10px;
   border-radius: var(--pill);
   background: rgba(0, 0, 0, 0.72);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-  transition: bottom 0.3s;
 }
-.player:not(.is-idle) .ai-status {
-  bottom: calc(var(--controls-h, 120px) + 10px);
+/* The sentence stays in the DOM for screen readers (role=status) and as a hover
+   title; on screen the pill is just its badge and the pulsing dots. */
+#ai-status-text,
+#sync-status-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Both show at once while a translated track syncs: stack them under each other. */
+#sync-status {
+  top: calc(59px + env(safe-area-inset-top));
 }
 .ai-status[hidden] {
   display: none;
@@ -3504,6 +3518,12 @@ select option:checked {
   .player-top {
     padding-top: calc(10px + env(safe-area-inset-top));
   }
+  .ai-status {
+    top: calc(19px + env(safe-area-inset-top));
+  }
+  #sync-status {
+    top: calc(53px + env(safe-area-inset-top));
+  }
   .controls-row {
     flex-wrap: wrap;
     gap: 0;
@@ -3729,6 +3749,12 @@ select option:checked {
   .player-top {
     padding-top: calc(8px + env(safe-area-inset-top));
     padding-bottom: 40px;
+  }
+  .ai-status {
+    top: calc(17px + env(safe-area-inset-top));
+  }
+  #sync-status {
+    top: calc(51px + env(safe-area-inset-top));
   }
   .player-controls {
     padding-top: 24px;

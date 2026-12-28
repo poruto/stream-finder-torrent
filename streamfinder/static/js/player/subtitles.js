@@ -519,6 +519,7 @@
     line.hidden = !text;
     $("sync-status-text").textContent = text;
     line.textContent = text;
+    box.title = text; // the pill shows only badge + dots
     $("sync-dots").hidden = !busy;
     if (text && !busy) setTimer("sync-status", () => (box.hidden = true), 5000);
   }

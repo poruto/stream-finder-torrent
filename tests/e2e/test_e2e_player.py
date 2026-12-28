@@ -249,6 +249,34 @@ def test_controls_wake_and_idle_and_subtitles_toggle_off_and_on(media_page):
     page.locator("#subs-menu").wait_for(state="hidden")
 
 
+def test_status_pills_sit_in_the_top_right_corner(media_page):
+    page = media_page
+    start_movie(page)
+    wait_subtitle(page, "cs")
+    page.wait_for_function("!document.getElementById('subs-btn').disabled")
+    page.locator("#subs-btn").click()
+    page.locator("#subs-menu").wait_for(state="visible")
+    page.locator("#subs-autosync").click()
+    page.wait_for_function("!document.getElementById('sync-status').hidden")
+    geo = page.evaluate(
+        """() => {
+            const box = document.getElementById("sync-status");
+            const r = box.getBoundingClientRect();
+            return { top: r.top, right: innerWidth - r.right, height: r.height,
+                     text: document.getElementById("sync-status-text").getBoundingClientRect().width,
+                     title: box.title, dots: !document.getElementById("sync-dots").hidden };
+        }"""
+    )
+    assert geo["top"] < 90, geo  # up top, clear of the captions at the bottom
+    assert geo["right"] < 90 and geo["height"] < 40, (
+        geo
+    )  # a small pill on the right edge
+    assert geo["text"] <= 2, geo  # the sentence is screen-reader only on screen
+    assert geo["title"], geo  # ... but survives as a hover title
+    assert geo["dots"], geo
+    page.screenshot(path=".qwen/tmp/screens/player-status.png")
+
+
 # -- audio tracks ---------------------------------------------------------------------
 
 

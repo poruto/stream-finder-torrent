@@ -386,3 +386,13 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   padding 0.32em, radius 2px, bg #141414) + hero-title clamp pushed to 5.6rem max. Variable-font
   recipe: css2 API with `family=Onest:wght@100..900`; delete old static files only after the CSS
   rewrite or sw.js precache breaks. Next fire starts at task 25 (dedicated module tests).
+- 2026-12-28 (pills): user flagged the AI/sync status pills overlapping the captions — they were
+  bottom-center (`left:50%; bottom:28px`, lifting above controls when visible). Now a compact
+  top-right pill aligned with the player's top bar row (16px pad + 44px buttons → pill top 25px;
+  ≤760px block: 19px; landscape-phone block: 17px). `#sync-status` stacks below at +34px because a
+  translated track syncs while its windows stream (both visible at once). The sentence moved to a
+  clipped span (screen-reader only via role=status) plus a hover `title` set in JS
+  (updateAiStatus / showSyncStatus); badge + pulsing dots are all that shows. New e2e
+  `test_status_pills_sit_in_the_top_right_corner` drives the real sync-by-audio flow and checks
+  geometry, clipping and title; screenshot in `.qwen/tmp/screens/player-status.png`. Suite 1213.
+  Next fire starts at task 25 (dedicated module tests).
