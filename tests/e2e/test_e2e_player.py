@@ -428,3 +428,59 @@ def test_player_startup_timing(media_page):
     Path(".qwen/tmp/player_perf.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
+
+
+# -- media session and the TV-remote key matrix ---------------------------------------
+
+
+def test_media_session_metadata_and_tv_remote_matrix(media_page):
+    page = media_page
+    start_movie(page)
+    wait_subtitle(page, "cs")
+
+    # The lock screen shows what the player shows.
+    meta = page.evaluate(
+        """() => { const m = navigator.mediaSession && navigator.mediaSession.metadata;
+            return m ? { title: m.title, artwork: m.artwork.map(a => a.src) } : null; }"""
+    )
+    assert meta and meta["title"], meta
+    assert meta["title"] == page.locator("#player-title").inner_text()
+    assert meta["artwork"] and meta["artwork"][0], meta
+
+    # Controls fade after 3 s and the remote's OK brings them back.
+    page.wait_for_function(
+        "document.getElementById('player').classList.contains('is-idle')",
+        timeout=10_000,
+    )
+    assert page.evaluate("document.activeElement.id") == "player"
+    page.keyboard.press("Enter")
+    page.wait_for_function(
+        "!document.getElementById('player').classList.contains('is-idle')"
+    )
+
+    # Down steps into the control row; left/right walk it; up climbs back out.
+    visible = page.evaluate(
+        """() => [...document.querySelectorAll('.controls-row button')]
+            .filter(b => !b.disabled && b.offsetParent !== null).map(b => b.id)"""
+    )
+    assert visible[0] == "ctl-play", visible
+    page.wait_for_function(  # the row is reachable once the controls fade again
+        "document.getElementById('player').classList.contains('is-idle')",
+        timeout=10_000,
+    )
+    page.keyboard.press("ArrowDown")
+    assert page.evaluate("document.activeElement.id") == "ctl-play"
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.id") == visible[1]
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate("document.activeElement.id") == "ctl-play"
+
+    # Enter on the subtitles button opens its menu; Escape closes it, then the player.
+    page.evaluate("document.getElementById('subs-btn').focus()")
+    page.keyboard.press("Enter")
+    page.locator("#subs-menu").wait_for(state="visible")
+    page.keyboard.press("Escape")
+    page.locator("#subs-menu").wait_for(state="hidden")
+    page.keyboard.press("Escape")
+    page.locator("#player").wait_for(state="hidden")
+    assert page.evaluate("document.activeElement.id") == "play-btn"
