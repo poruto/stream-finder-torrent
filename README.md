@@ -182,9 +182,10 @@ alternative.
 
 ## Updates and versions
 
-Every push to `master` is a new version, numbered from the commit messages
-(`feat:` → 1.**16**.0, anything else → 1.15.**2**). The number is in the top left
-corner of the app. Installs check for new versions by themselves: the Pi every
+Every push to `master` is a new version, counted from the commit messages: a
+`feat:` bumps the middle number and resets the last (`1.41.3` → `1.42.0`), any other
+commit bumps the last (`1.42.0` → `1.42.1`), and a breaking `type!:` bumps the first
+and resets both. The number sits in the top left corner of the app. Installs check for new versions by themselves: the Pi every
 5 minutes, phones and Windows every 30 minutes. Each version also gets a GitHub
 release with the portable Windows app and a Docker image
 (`ghcr.io/poruto/stream-finder-torrent`).
