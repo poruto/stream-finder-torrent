@@ -568,11 +568,20 @@
       };
       renderFiles(data.files, data.file);
       $("audio-btn").hidden = true;
-      const mode = await chooseMode(state.current);
+      // The probe and the resume keyframe both only need the file that just came back:
+      // fetch them together instead of one after the other (each is a round trip).
+      const [mode, keyframe] = await Promise.all([
+        chooseMode(state.current),
+        startAt > 1
+          ? api(
+              `/api/keyframe/${state.current.hash}/${state.current.file.index}?t=${startAt.toFixed(1)}`,
+            ).catch(() => null)
+          : Promise.resolve(null),
+      ]);
       if (stale()) return; // another play() started meanwhile
       renderAudioMenu();
       setStep("buffer", data.file.name);
-      if (mode) await startConverted(startAt, mode);
+      if (mode) await startConverted(startAt, mode, keyframe);
       else startVideo(data.stream_url, startAt);
       if (stale()) return;
       loadSubtitles();
@@ -648,18 +657,20 @@
     return 0;
   }
 
-  async function startConverted(position, mode) {
+  async function startConverted(position, mode, prefetchedKeyframe) {
     const current = state.current;
     // Quick seeks each ask for a keyframe; only the latest one may start its stream
     // (the answers can come back in any order).
     const seq = ++state.convertSeq;
     let start = 0;
     if (position > 1) {
-      try {
-        start = (await api(`/api/keyframe/${current.hash}/${current.file.index}?t=${position.toFixed(1)}`)).start;
-      } catch {
-        start = position;
-      }
+      // play() already fetched it next to the probe; other callers fetch it here.
+      const kf =
+        prefetchedKeyframe ??
+        (await api(
+          `/api/keyframe/${current.hash}/${current.file.index}?t=${position.toFixed(1)}`,
+        ).catch(() => null));
+      start = kf ? kf.start : position;
     }
     if (current !== state.current || seq !== state.convertSeq) return;
     renderAudioMenu();
