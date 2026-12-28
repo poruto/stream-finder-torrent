@@ -2,6 +2,7 @@
 
 import os
 import re
+import socket
 import string
 from pathlib import Path
 
@@ -131,6 +132,65 @@ def test_env_helpers(monkeypatch):
 def test_every_editable_key_is_a_config_setting():
     for key in config.EDITABLE_KEYS:
         assert hasattr(config, key), key
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("1", True),
+        ("true", True),
+        ("YES", True),  # case and padding do not matter
+        (" on ", True),
+        ("0", False),
+        ("false", False),
+        ("", False),
+        ("maybe", False),
+    ],
+)
+def test_env_bool_variants(monkeypatch, raw, expected):
+    monkeypatch.setenv("SF_TEST_BOOL2", raw)
+    assert config._env_bool("SF_TEST_BOOL2", False) is expected
+
+
+def test_env_bool_uses_the_default_when_unset(monkeypatch):
+    monkeypatch.delenv("SF_TEST_BOOL3", raising=False)
+    assert config._env_bool("SF_TEST_BOOL3", True) is True
+    assert config._env_bool("SF_TEST_BOOL3", False) is False
+
+
+def test_env_list_with_an_empty_setting_gives_nothing(monkeypatch):
+    monkeypatch.setenv("SF_TEST_LIST", "")
+    assert config._env_list("SF_TEST_LIST", "cs,en") == []
+
+
+def test_secret_settings_are_module_attributes():
+    for key in config.SECRET_SETTINGS:
+        assert hasattr(config, key), key
+
+
+# -- lan.ip ------------------------------------------------------------------------------------
+
+
+def test_lan_ip_falls_back_without_a_network():
+    from streamfinder import lan
+
+    # conftest's no_internet blocks the 192.0.2.1 probe -> the OSError fallback.
+    assert lan.lan_ip() == "127.0.0.1"
+
+
+def test_lan_ip_reports_the_address_the_stack_picked(monkeypatch):
+    from streamfinder import lan
+
+    reached = []
+
+    def connect(sock, address):
+        reached.append(address)
+        return None
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "getsockname", lambda self: ("10.1.2.3", 4321))
+    assert lan.lan_ip() == "10.1.2.3"
+    assert reached == [("192.0.2.1", 9)]
 
 
 # -- admin login -------------------------------------------------------------------------------

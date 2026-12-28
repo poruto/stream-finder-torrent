@@ -230,7 +230,7 @@ btn/icon-btn/tool-btn :active scale(0.97), shimmer keyframes on .poster img/.epi
    menu heads/messages · 2 arrows/controls/status/toast · 3 open player menus · 30 nav ·
    40 suggest+tabbar · 50 player · 60 sheets · 100 skip link. Suite: 1212 passed.
    Suggested commit: `feat(design): elevation ladder tokens and a documented z-index scale`.
-25. Test — dedicated files for `playback.py`, `lan.py`, `api_helpers.py`, `config.py` (survey D13:
+25. [x] Test — dedicated files for `playback.py`, `lan.py`, `api_helpers.py`, `config.py` (survey D13:
    no focused test file each); start with playback's retry/sleep logic since task-5 perf work
    touched it.
 
@@ -396,3 +396,32 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   `test_status_pills_sit_in_the_top_right_corner` drives the real sync-by-audio flow and checks
   geometry, clipping and title; screenshot in `.qwen/tmp/screens/player-status.png`. Suite 1213.
   Next fire starts at task 25 (dedicated module tests).
+- 2026-12-28 (task 25): dedicated module tests added. New `tests/test_playback.py` (26 tests:
+  search_query free-text/tmdb paths, quality/saver/hevc rules, season-count + runtime fallback
+  chains, `_search_titles` diacritic handling — "Hra o trůny" → "Hra o truny" — namesake flagging;
+  /play retry ladder with patched `time.sleep`: one sleep on recover (`[2]`), three on exhaustion
+  (`[2,2,2]`→422), empty result → 504 retry token, extra-trackers `&tr=` URL encoding, file_index
+  override, natural-sort order of the files list (720p before 1080p), public-URL switching,
+  preload warm-up thread, probe/keyframe/transcode routes incl. ffprobe-timeout fallbacks and
+  TranscoderBusy→503, torrent-stats int truncation, torrent-stop drop/offline/404). New
+  `tests/test_api_helpers.py` (as_int/as_float/parse_media_type/id_list/json_body incl. the
+  abort-with-Response shape where `.code` is None so assert `.response.status_code`;
+  torrserver_error ts_* mapping + raw-key fallback for unknown codes; torrent_file variants;
+  HASH_RE lowercase-only). `tests/test_settings.py` grew _env_bool/_env_list edge cases,
+  SECRET_SETTINGS hasattr check and both lan_ip branches (conftest's no_internet forces the
+  OSError fallback by default; monkeypatching socket.connect+getsockname exercises the happy
+  path). Fixtures mirror test_routes.py locally (no cross-test imports exist in this repo).
+  Suite 1280 passed (~118s). Queue fully ticked — regenerate below with tasks 26+.
+
+Regenerated queue (all boxes were ticked):
+
+26. Perf — desaturate `--brand` (#e5383b) by ~10-15% for large-area use (hero meta rows, tab
+   bar accents) while keeping CTAs vivid; verify contrast of white-on-brand text stays ≥4.5.
+27. Perf — `content-visibility: auto` (+ `contain-intrinsic-size`) on off-screen catalog rows
+   and their cards to cut first-paint layout work on long home/browse pages.
+28. UX — scroll-snap rows: move proximity → mandatory where rows align to card widths, keeping
+   keyboard/home-end edge behavior tested in e2e.
+29. Build — minify CSS/JS for release builds (a small py/build step writing static/*.min plus a
+   VERSION stamp), wired so sw.js precache keeps working.
+30. Test — extend the pills e2e matrix: assert pill overlap-free geometry at 760px and landscape
+   breakpoints via viewport resize, not just the desktop case.
