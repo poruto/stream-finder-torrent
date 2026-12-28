@@ -1,5 +1,5 @@
-// Offline copy of the app shell: the CSS, the scripts, the icons, the manifest and the
-// Google Fonts, in one cache per app version - a new version replaces the old cache.
+// Offline copy of the app shell: the CSS, the scripts, the icons, the fonts, the manifest,
+// in one cache per app version - a new version replaces the old cache.
 // Served from the root by the /sw.js route (__init__.py), which fills in VERSION and
 // SHELL (the shell's URLs exactly as the pages ask for them, ?v=<mtime> included).
 //
@@ -11,7 +11,6 @@ const VERSION = "dev";
 const SHELL = [];
 const PREFIX = "streamfinder-";
 const CACHE = PREFIX + VERSION;
-const FONTS = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
   // One file that doesn't load must not leave the rest uncached.
@@ -86,6 +85,5 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(networkFirst(request));
     return;
   }
-  if (FONTS.includes(url.origin)) event.respondWith(cacheFirst(request));
   // Everything else (TMDB images, TorrServer...) goes past.
 });

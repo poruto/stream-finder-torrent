@@ -179,12 +179,10 @@ def h264(browser):
 
 
 def _offline(route):
-    """Nothing leaves the machine: TMDB images, Google Fonts and the like get stubs."""
+    """Nothing leaves the machine: TMDB images and the like get stubs."""
     url = route.request.url
     if route.request.resource_type == "image" or url.endswith((".jpg", ".png")):
         return route.fulfill(status=200, content_type="image/gif", body=GIF)
-    if "fonts.googleapis.com" in url:
-        return route.fulfill(status=200, content_type="text/css", body="")
     return route.fulfill(status=200, content_type="text/plain", body="")
 
 

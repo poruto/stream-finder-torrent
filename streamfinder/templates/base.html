@@ -12,14 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23e5383b'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://image.tmdb.org">
-  {% set gf = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Onest:wght@400;500;600;700;800&display=swap" %}
-  <!-- Fonts CSS is cross-origin: keep it off the render-blocking path so FCP waits only on local app.css. display=swap paints text with the fallback stack meanwhile. -->
-  <link rel="preload" as="style" href="{{ gf }}">
-  <link href="{{ gf }}" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="{{ gf }}" rel="stylesheet"></noscript>
+  <!-- Fonts are self-hosted: the @font-face block at the top of app.css points at them, no preconnects needed. No font <link rel=preload> either: the dev server serialises requests, and queueing the fonts ahead of the render-blocking app.css cost ~50 ms of FCP. -->
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
   <script id="i18n" type="application/json">{{ js_strings_json() }}</script>
   <script id="defaults" type="application/json">{{ {'subtitles': subtitle_defaults, 'lang': lang} | tojson }}</script>

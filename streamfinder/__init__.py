@@ -94,7 +94,12 @@ def create_app(testing: bool = False) -> Flask:
         static = app.static_folder
         shell = [url_for("static", filename="manifest.json")]
         # CSS and scripts carry ?v=<mtime> (asset()); the icons are linked without it.
-        for folder, versioned in (("css", True), ("js", True), ("icons", False)):
+        for folder, versioned in (
+            ("css", True),
+            ("js", True),
+            ("icons", False),
+            ("fonts", True),
+        ):
             for root, _, files in sorted(os.walk(os.path.join(static, folder))):
                 for name in sorted(files):
                     path = os.path.relpath(os.path.join(root, name), static)
