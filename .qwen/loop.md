@@ -117,9 +117,16 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
 
 Regenerated queue (2026-12-28) — user priority now: **optimization, UX, design**.
 
-14. [ ] Perf — home page load: measure in e2e Chromium (request count/bytes, render-blocking
-   fonts/CSS/images, LCP-ish timing), save the baseline in `.qwen/tmp/`, then fix what it shows
-   (lazy-loading below the fold, font display strategy, preconnect hints) and re-measure.
+14. [x] Perf — home page load (done 2026-12-28): new tests/e2e/test_e2e_perf.py measures in a
+   raw Chromium context (no offline stubs): FCP/DCL/load/LCP via paint entries + a buffered
+   PerformanceObserver, request count, css/js/img payload sizes, and top-10 resources by bytes;
+   results land in `.qwen/tmp/home_perf.txt` for comparison. Baseline: FCP/LCP ≈3.2 s driven by
+   the render-blocking cross-origin Google Fonts stylesheet (3142 ms for 2 kb). Fix in
+   base.html: preload as=style + `media="print" onload="this.media='all'"` + noscript fallback,
+   so FCP waits only on local app.css; display=swap already covers the flash of fallback text.
+   Re-measured: **FCP 3220→148 ms, LCP 3220→148 ms**, load 1490 ms (TMDB images now dominate),
+   requests 11 / total 34 kb unchanged; metric fixed so css_kb/js_kb strip the `?v=` query string
+   before matching. Suite: 1206 passed.
 
 15. [ ] UX — loading & empty states: audit every async surface (home rows, search, versions
    sheet, episode lists, notifications) for consistent spinner/skeleton treatment and helpful
@@ -188,3 +195,10 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   reach services via the `app_server` fixture (`app_server["services"]`). User set the priority
   on 2026-12-28: optimization, UX, design — tasks 14–17 follow it; keep that lens when the queue
   is regenerated again. Next fire starts at task 14 (home page load perf).
+- 2026-12-28 (task 14): perf-e2e facts worth keeping — run this test in a raw context on purpose
+  (real Google Fonts + TMDB) so payload numbers mean something; `performance.getEntriesByType`
+  URLs carry `?v=` versioning, so suffix matching needs `.split("?")[0]`. Cross-origin resources
+  report transferSize 0 but duration is still meaningful — the hero backdrop at ~1.4–3.5 s is
+  network variance, not app weight. The async-font pattern (preload + media swap + noscript) cut
+  FCP by >20×; if fonts are ever self-hosted, drop the googleapis preconnect but keep gstatic.
+  Next fire starts at task 15 (UX loading & empty states).
