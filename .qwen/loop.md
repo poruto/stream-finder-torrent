@@ -1,0 +1,100 @@
+# StreamFinder improvement loop
+
+Self-paced loop over this queue. Work tasks top to bottom, ONE task per fire — finish it,
+verify it, tick its box, then re-arm. When all boxes are ticked and new ideas came up during
+work, append them at the bottom of the queue (keep going; the user wants a running loop).
+
+## Rules for every fire
+
+- Work in the local main checkout (`C:\Users\tomas\Documents\GitHub\stream-finder-torrent`).
+- After each change run: `py -m ruff check .` and `py -m ruff format .`, then
+  `py -m pytest tests -q` (takes ~90 s, all must pass). Deps are installed; if not,
+  `py -m pip install -r requirements.txt -r requirements-dev.txt`.
+- Small focused diffs, repo style: short comments only where the *why* is hidden.
+- **Commit continuously.** At the end of every fire `git commit` the work with a Conventional
+  Commit message (`feat:`/`fix:`/`perf:`/`refactor:`/`test:`/... — the version number comes
+  from the tag, not the subject). No AI/co-author trailer. Split into one focused commit per
+  logical change when a fire spans several concerns; do not push unless asked.
+- **Improve the loop over time.** Each fire, look for one thing to make this loop better —
+  a sharper gate, a cleaner task split, a rule that saved real time — and fold it into these
+  instructions/queue so future fires get easier. Keep edits small and honest; drop stale rules.
+- Tick boxes with `[x]` here so progress survives compaction; note findings under the task.
+
+## Queue
+
+1. [x] Baseline gate (done 2026-12-27): deps installed, `ruff check` clean,
+   `ruff format --check` clean (81 files), `pytest tests -q` → **1188 passed** in 86 s.
+2. [x] Provider resilience (done 2026-12-27): audited providers.py — mirror failover with
+   promotion, Retry(total=1, backoff 0.3) on 429/5xx, per-provider health checks all sound.
+   `TorrentSearcher.search()` now cancels pending futures at the deadline (was: they stayed
+   queued and ate pool workers); new test `test_queued_provider_work_is_cancelled_after_the_deadline`.
+   Suite: 1189 passed. Suggested commit: `fix(search): drop queued provider work at the deadline`.
+3. [x] Caching & perf pass (done 2026-12-27): baseline bench saved in `.qwen/tmp/bench_before.txt`.
+   Profiling showed the per-cue subtitle pipeline dominates `to_webvtt` (17 ms / 1500 cues).
+   Changes in `subtitles/formats.py`: precompiled `_TAG_NAME_RE` + `_lower_tag`, new
+   `_clean_lines()` single-line fast path (skips splitlines/genexpr), loop-localized bindings
+   in `to_webvtt()`. Bench after: to_webvtt_srt 16.96→16.50 ms, rank_600 16.27→16.00 ms,
+   sync.align_full_film unchanged (~12 ms). Equivalence pinned by tests/test_perf.py (3000
+   random cases vs old impl) + 183 subtitle tests pass; full suite 1189 passed.
+   Suggested commit: `perf(subtitles): faster per-cue cleaning in the WebVTT conversion`.
+4. [x] Security hardening audit (done 2026-12-27): audited — CSRF Origin/Referer check covers
+   every POST/PUT/PATCH/DELETE app-wide; session cookie already HttpOnly + SameSite=Lax;
+   login has failure lockout (5 → 60 s) and a 0.5 s slow-down; admin default password is
+   surfaced via `using_default()` in views/admin API. Missing: response security headers.
+   Added `security_headers` after_request in `streamfinder/__init__.py`: nosniff,
+   X-Frame-Options SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin; new test
+   `test_security_headers_are_sent_on_every_response`. Suite: 1190 passed.
+   Suggested commit: `feat(security): nosniff, frame and referrer policy headers`.
+5. [x] Test gaps (done 2026-12-27): property-style tests in `tests/test_matching.py` —
+   randomized scene-name round-trip (300 cases: title/year/resolution/source/codec/group all
+   survive `parse_release`), `normalize_title` idempotence + `title_similarity` bounds (200
+   random pairs), seeders monotonicity (50 random templates, low vs high rank). New e2e in
+   `tests/e2e/test_e2e_pages.py`: profiles listed and kept apart per profile via the API, and
+   the notification test-send reaching an ntfy sink server (query title/tags + body checked).
+   Calendar coverage already existed. Suite: 1195 passed. Note: Playwright's request context
+   takes `data=json.dumps(...)` + Content-Type header, not `json=`.
+   Suggested commit: `test: randomized matching checks and e2e for profiles and notifications`.
+6. [x] Maintainability (done 2026-12-27): `streamfinder/i18n.py` split — new
+   `streamfinder/locales/` package (`__init__.py` re-exports, `en.py` EN=532 keys, `cs.py`
+   CS=532 keys, comments preserved); i18n.py down to 107 lines with the same public API
+   (t(), tmdb_locale(), current_language, plural, js_keys, js_strings...). views.py slimmed
+   643→435 lines: new `streamfinder/catalog.py` (232 lines) holds the browse/search layer
+   (BROWSE_* constants, browse_filters, browse_page, search_items, card/cards/with_imdb,
+   year_of/detail_url/is_released/coming_label); importers updated (api, upcoming, playback,
+   subtitle_api, shared, test_coming, test_settings). Suite: 1195 passed.
+   Suggested commit: `refactor(i18n): per-locale data files and a catalog module for views`.
+7. [x] UX/a11y audit (done 2026-12-27): new `tests/e2e/test_e2e_a11y.py` (6 tests) covers
+   landmarks + focus ring, skip link, search combobox, carousel arrows, show episodes and the
+   phone tabbar. Fixes: `<main id="main" tabindex="-1">` so the skip link actually moves focus
+   (+ `#main:focus{outline:none}`); suggest options get ids and the input gets
+   `aria-activedescendant` (plus an empty-list guard in highlight()); fakes gained a
+   `/search/multi` answer. Verified live: header nav-links vs tabbar are complementary via the
+   760px media query; arrows hide/show correctly at both ends. Suite: 1201 passed.
+   Suggested commit: `fix(a11y): skip-link focus, combobox activedescendant and e2e audit`.
+8. [ ] Docs & versioning sanity: README vs actual feature list, `.env.example` completeness,
+   installer scripts still match the repo layout.
+
+## Findings log (append per fire)
+
+- 2026-12-27: baseline green. `TorrentSearcher.search()` uses `wait(futures, timeout=15)`;
+  pending futures are NOT cancelled — they keep occupying the 16-worker pool. Cache key
+  omits runtime/local_titles/ambiguous/countries but those derive from title+media_type.
+- 2026-12-27 (task 5): `notify.send()` puts title/tags in the ntfy URL query params (header
+  encoding), body is the text; `/api/notify` POST ends with `notify_status()`. Profiles:
+  default profile has id "", others under `data.<id>` + `profiles.<id>`; default name falls
+  back to i18n "Home" (en). Next big item: split `i18n.py` (task 6) — locale data lives in
+  two big dicts (~600 lines each) with the `t()`/`tmdb_locale()` API on top.
+- 2026-12-27 (task 6): i18n split done via a throwaway ast script (deleted after); locale
+  dicts kept their inline section comments. `views.py` seam: the browse/search layer was the
+  natural extract — api.py already imported it alongside `season_episodes` (which stayed).
+  Ruff auto-fix (`--fix`) reorders the new import groups; run it before pytest. Next: task 7,
+  UX/a11y Playwright audit on home/show/player.
+- 2026-12-27 (task 7): a11y baseline was already strong — skip link, sr-only labels,
+  aria-current/pressed/selected, global :focus-visible ring, player layers with inert + focus
+  return (core.js `layers`), combobox role on the nav search. Gaps fixed: main wasn't focusable
+  (skip link only scrolled), suggestions lacked option ids/aria-activedescendant, highlight()
+  crashed on an empty list (`(index+len) % len` with len 0). Playwright API notes:
+  `wait_for_function(expr, arg=...)` is keyword-only; `page.set_viewport_size()` works through
+  the conftest Page wrapper. Carousel geometry at 700px: row-track columns are 31vw, gutter
+  clamp(16px,4vw,60px) — three posters overflow by ~20px, enough to exercise both arrows.
+  Next: task 8, docs & versioning sanity.
