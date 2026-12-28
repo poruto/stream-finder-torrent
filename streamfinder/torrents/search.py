@@ -10,6 +10,7 @@ still looks fine: HEVC/AV1 720p/1080p at about 1 GB per hour, then small x264.
 CAM/telesync and dead torrents are flagged `low` so the UI can tuck them away
 whenever a proper release exists.
 """
+from __future__ import annotations
 
 import logging
 import threading
@@ -20,6 +21,7 @@ from typing import Any
 from urllib.parse import quote
 
 from .. import config
+from ..compat import zip_strict
 from ..matching import (
     MatchTarget,
     ReleaseInfo,
@@ -568,5 +570,5 @@ class TorrentSearcher:
         availability = list(self._pool.map(lambda p: p.is_available(), self.providers))
         return [
             {"name": p.name, "available": ok, "url": p.mirrors[0]}
-            for p, ok in zip(self.providers, availability, strict=True)
+            for p, ok in zip_strict(self.providers, availability)
         ]

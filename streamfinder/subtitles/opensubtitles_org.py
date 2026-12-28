@@ -5,6 +5,7 @@ account), while the legacy site serves the same subtitle archive without that
 quota. The .com API reports `legacy_subtitle_id` for each subtitle, which is the
 IDSubtitle used here, so .com search results can be downloaded through .org too.
 """
+from __future__ import annotations
 
 import io
 import logging
@@ -14,6 +15,7 @@ from dataclasses import dataclass
 
 import requests
 
+from ..compat import remove_prefix
 from ..matching import SUBTITLE_EXTENSIONS, split_extension
 
 logger = logging.getLogger(__name__)
@@ -61,7 +63,7 @@ class OpenSubtitlesOrgClient:
         codes = ",".join(_ISO639_2[lang] for lang in languages if lang in _ISO639_2)
         if not codes or not imdb_id:
             return []
-        imdb = int(str(imdb_id).removeprefix("tt"))
+        imdb = int(remove_prefix(str(imdb_id), "tt"))
         response = self.session.get(
             f"{self.BASE_URL}/en/search/sublanguageid-{codes}/imdbid-{imdb}/xml",
             timeout=15,

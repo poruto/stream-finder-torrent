@@ -1,4 +1,5 @@
 """Long-lived service objects shared by all requests."""
+from __future__ import annotations
 
 import logging
 import threading
@@ -36,7 +37,7 @@ class Services:
     whisper: WhisperModels
 
     @classmethod
-    def create(cls) -> "Services":
+    def create(cls) -> Services:
         torrserver = TorrServerClient(
             config.TORRSERVER_URL, config.TORRSERVER_STREAM_PATH
         )

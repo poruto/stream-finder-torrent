@@ -4,6 +4,7 @@ TMDB has no IMDb ratings, and scraping IMDb is fragile, so the ~9 MB
 title.ratings.tsv.gz is downloaded once a day into a small SQLite table and
 looked up locally. Until the first download finishes, lookups return nothing.
 """
+from __future__ import annotations
 
 import gzip
 import logging
@@ -69,10 +70,9 @@ class IMDbRatings:
                 response.raw.decode_content = True
                 # closing(): sqlite's own context manager commits but leaves the file open,
                 # and an open file can't be replaced on Windows.
-                with (
-                    gzip.GzipFile(fileobj=response.raw) as data,
-                    closing(sqlite3.connect(tmp_path)) as db,
-                ):
+                data = gzip.GzipFile(fileobj=response.raw)
+                # No parenthesized with: a syntax error on the Android app's Python 3.8.
+                with data, closing(sqlite3.connect(tmp_path)) as db:
                     db.execute(
                         "CREATE TABLE ratings (id INTEGER PRIMARY KEY, rating REAL, votes INTEGER) WITHOUT ROWID"
                     )
@@ -81,11 +81,14 @@ class IMDbRatings:
                     for line in data:
                         tconst, rating, votes = line.decode().rstrip("\n").split("\t")
                         batch.append((int(tconst[2:]), float(rating), int(votes)))
-                        if len(batch) >= 50_000:
+                        if len(batch) >= 2_000:
                             db.executemany(
                                 "INSERT INTO ratings VALUES (?, ?, ?)", batch
                             )
                             batch.clear()
+                            # Let the requests run: on a TV's CPU this import would
+                            # otherwise hold every page back for a minute.
+                            time.sleep(0.02)
                     db.executemany("INSERT INTO ratings VALUES (?, ?, ?)", batch)
                     db.commit()
             os.replace(tmp_path, self.path)

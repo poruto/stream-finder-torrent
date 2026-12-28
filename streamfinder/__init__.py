@@ -1,5 +1,6 @@
 """StreamFinder: browse TMDB, pick the best torrent automatically and stream it
 through TorrServer with automatically matched subtitles."""
+from __future__ import annotations
 
 import json
 import logging

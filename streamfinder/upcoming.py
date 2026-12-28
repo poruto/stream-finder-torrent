@@ -4,6 +4,7 @@ Shows being watched or kept in My list give their upcoming episodes; movies in M
 give their cinema premiere and - more useful for torrents - their digital release
 (TMDB release type 4: from then on there are good versions to play).
 """
+from __future__ import annotations
 
 import datetime
 import re

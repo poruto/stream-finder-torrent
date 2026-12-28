@@ -6,6 +6,7 @@ and already has a version with seeders is announced once - through ntfy
 (NOTIFY_NTFY_URL, e.g. https://ntfy.sh/<own topic>, the ntfy app on the phone) or a
 Telegram bot (NOTIFY_TELEGRAM_TOKEN + NOTIFY_TELEGRAM_CHAT). With neither set it sleeps.
 """
+from __future__ import annotations
 
 import datetime
 import json

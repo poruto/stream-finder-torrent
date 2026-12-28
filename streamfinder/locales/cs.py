@@ -1,4 +1,5 @@
 """UI strings in Czech."""
+from __future__ import annotations
 
 CS = {
     "nav_home": "Domů",

@@ -1,4 +1,5 @@
 """Small thread-safe helpers for the in-memory caches shared by request threads."""
+from __future__ import annotations
 
 import contextlib
 import threading

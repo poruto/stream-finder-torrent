@@ -14,6 +14,7 @@ OpenAI-compatible API (Groq by default, OpenAI works too) transcribes it with
 timestamps, and a chat model can translate the lines into the viewer's language.
 Nothing heavy runs locally, so a Raspberry Pi or a phone can do it.
 """
+from __future__ import annotations
 
 import contextlib
 import json
@@ -30,6 +31,7 @@ from dataclasses import dataclass
 import requests
 from requests.adapters import HTTPAdapter
 
+from ..compat import remove_prefix, zip_strict
 from ..transcode import NO_WINDOW, RW_TIMEOUT
 from .formats import LANGUAGE_NAMES
 
@@ -143,9 +145,8 @@ def clean_segments(
     lines: list[Line] = []
     for seg in segments:
         text = " ".join(str(seg.get("text") or "").split())
-        text = text.removeprefix("- ").removeprefix(
-            "-"
-        )  # whisper.cpp marks speakers with a dash
+        # whisper.cpp marks speakers with a dash
+        text = remove_prefix(remove_prefix(text, "- "), "-")
         if not text or _SOUND_TAG.fullmatch(text):
             continue  # "[MUSIC PLAYING]", "(laughs)", "♪ ... ♪": not speech
         no_speech = float(seg.get("no_speech_prob") or 0)
@@ -490,7 +491,7 @@ class Transcriber:
                     texts = self.translator.translate(texts, translate_to, engine)
                 else:
                     texts = self.translate(texts, translate_to)
-                for line, text in zip(lines, texts, strict=True):
+                for line, text in zip_strict(lines, texts):
                     line.text = text
                 translated = complete = True
             except Exception as e:  # keep the original text rather than nothing
@@ -659,7 +660,7 @@ class Transcriber:
             raise TranscribeError("translation returned a different number of lines")
         return [
             " ".join(str(line).split()) or original
-            for line, original in zip(lines, texts, strict=True)
+            for line, original in zip_strict(lines, texts)
         ]
 
     @staticmethod
@@ -691,7 +692,8 @@ class Transcriber:
 
 
 # Whisper's verbose_json reports the language by name ("english"), sometimes by code.
-_NAME_TO_CODE = {name.lower(): code for code, name in LANGUAGE_NAMES.items()} | {
+_NAME_TO_CODE = {
+    **{name.lower(): code for code, name in LANGUAGE_NAMES.items()},
     "english": "en",
     "czech": "cs",
     "slovak": "sk",

@@ -6,6 +6,7 @@ POST and fetch (sendBeacon too), Referer with most: when either names another ho
 or port than the one the request was sent to, it is refused. Requests with neither
 (curl, scripts, the Windows tray) are not from a browser page and pass.
 """
+from __future__ import annotations
 
 from urllib.parse import urlsplit
 

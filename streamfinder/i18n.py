@@ -1,4 +1,5 @@
 """UI translations. English is the default; the visitor's choice lives in a cookie."""
+from __future__ import annotations
 
 import functools
 import os
@@ -9,6 +10,9 @@ from jinja2.utils import htmlsafe_json_dumps
 from markupsafe import Markup
 
 from .locales import CS, EN
+
+if not hasattr(functools, "cache"):  # Python 3.8 (the Android app)
+    functools.cache = functools.lru_cache(maxsize=None)
 
 LANGUAGES = {"en": "English", "cs": "Čeština"}
 DEFAULT_LANGUAGE = "en"

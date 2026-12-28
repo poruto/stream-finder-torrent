@@ -11,6 +11,7 @@ through .org, so the API download quota is only used as a last resort.
 Candidates are ranked by hash match, release-name similarity (group / source /
 service / edition), popularity and quality flags.
 """
+from __future__ import annotations
 
 import contextlib
 import hashlib
@@ -29,6 +30,7 @@ import requests
 
 from .. import config
 from ..caching import LRU, KeyedLocks
+from ..compat import remove_prefix, zip_strict
 from ..matching import ReleaseInfo, parse_release, release_match_score
 from ..torrserver import (
     TorrentFile,
@@ -321,12 +323,12 @@ class SubtitleService:
             base.update(type="episode", season_number=season, episode_number=episode)
             by_id = {"parent_tmdb_id": tmdb_id} if tmdb_id else {}
             if not by_id and imdb_id:
-                by_id = {"parent_imdb_id": int(imdb_id.removeprefix("tt"))}
+                by_id = {"parent_imdb_id": int(remove_prefix(imdb_id, "tt"))}
         else:
             base["type"] = "movie"
             by_id = {"tmdb_id": tmdb_id} if tmdb_id else {}
             if not by_id and imdb_id:
-                by_id = {"imdb_id": int(imdb_id.removeprefix("tt"))}
+                by_id = {"imdb_id": int(remove_prefix(imdb_id, "tt"))}
         items = self.api.search({**base, **by_id}) if by_id else []
         if not items and title:
             items = self.api.search(
@@ -439,7 +441,7 @@ class SubtitleService:
             cues = parse_cues(original)
             texts = translator.translate([text for _, _, text in cues], target, engine)
             out = ["WEBVTT", ""]
-            for (start, end, _), text in zip(cues, texts, strict=True):
+            for (start, end, _), text in zip_strict(cues, texts):
                 out += [f"{_vtt_time(start)} --> {_vtt_time(end)}", text, ""]
             vtt = "\n".join(out)
             self._write_cache(cache_path, vtt)
@@ -478,7 +480,7 @@ class SubtitleService:
             )
             lines = [
                 {"start": s, "end": e, "text": text}
-                for (s, e, _), text in zip(cues, texts, strict=True)
+                for (s, e, _), text in zip_strict(cues, texts)
             ]
             self._write_cache(cache_path, json.dumps(lines, ensure_ascii=False))
         return lines

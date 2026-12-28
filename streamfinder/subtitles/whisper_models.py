@@ -9,6 +9,7 @@ On Windows (no symlinks; a running server keeps its model file locked) the
 choice is the name in models/current.txt and windows/control.py restarts
 the server on it.
 """
+from __future__ import annotations
 
 import json
 import logging
@@ -22,6 +23,7 @@ import time
 import requests
 
 from .. import config
+from ..compat import remove_suffix
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +101,7 @@ class WhisperModels:
                 if os.path.lexists(link):
                     os.remove(link)
                 os.symlink(os.path.basename(path), link)
-            root = server_url.rstrip("/").removesuffix("/v1")
+            root = remove_suffix(server_url.rstrip("/"), "/v1")
             if not self._restart_service():
                 # No service to restart (dev machine): load it into the running server.
                 response = requests.post(

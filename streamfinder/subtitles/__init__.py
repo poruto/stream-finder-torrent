@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from .formats import (
     LANGUAGE_NAMES,
     decode_subtitle,

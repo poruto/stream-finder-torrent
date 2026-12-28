@@ -1,10 +1,13 @@
 """OpenSubtitles.com REST API v1 client (https://opensubtitles.stoplight.io)."""
+from __future__ import annotations
 
 import threading
 import time
 from typing import Any
 
 import requests
+
+from ..compat import remove_prefix
 
 
 class OpenSubtitlesClient:
@@ -81,7 +84,7 @@ class OpenSubtitlesClient:
                 self.token = data["token"]
                 if data.get("base_url"):
                     self.base_url = (
-                        f"https://{data['base_url'].removeprefix('https://')}/api/v1"
+                        f"https://{remove_prefix(data['base_url'], 'https://')}/api/v1"
                     )
                 self._token_expires = time.time() + 12 * 3600
         return {"Authorization": f"Bearer {self.token}"}

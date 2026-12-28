@@ -6,6 +6,7 @@ Endpoints used (all verified against TorrServer MatriX.136):
   GET  /echo
   POST /settings {"action": "get" | "set", "sets": {...}}   ("set" replaces all settings)
 """
+from __future__ import annotations
 
 import base64
 import logging

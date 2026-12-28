@@ -7,6 +7,7 @@
 * Torrents-CSV DHT-crawled index with live seeder counts
 * Torrentio    the Stremio add-on's index, looked up by IMDb id (exact), episodes included
 """
+from __future__ import annotations
 
 import contextlib
 import logging
@@ -21,6 +22,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from ..compat import remove_prefix
 from ..matching import pack_kind, parse_release, parse_size
 
 logger = logging.getLogger(__name__)
@@ -46,7 +48,7 @@ class RawTorrent:
 
 def same_imdb(a: str | None, b: str | None) -> bool | None:
     """Whether two IMDb ids are the same title; None when either is unknown."""
-    a, b = (str(x or "").lower().removeprefix("tt") for x in (a, b))
+    a, b = (remove_prefix(str(x or "").lower(), "tt") for x in (a, b))
     if not a.isdigit() or not b.isdigit():
         return None
     return int(a) == int(b)
@@ -174,7 +176,7 @@ class EZTVProvider(Provider):
     def search(self, query) -> list[RawTorrent]:
         if not query.imdb_id or query.free_text:
             return []
-        imdb = query.imdb_id.removeprefix("tt")
+        imdb = remove_prefix(query.imdb_id, "tt")
         first = self.request(
             "/api/get-torrents", {"imdb_id": imdb, "limit": 100, "page": 1}
         )

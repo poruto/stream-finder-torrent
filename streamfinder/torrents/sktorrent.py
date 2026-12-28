@@ -11,6 +11,7 @@ Release names look like
 and are rewritten into the scene style the shared parser understands:
   "Breaking Bad S03 2010 CZ EN dabing 1080p HEVC".
 """
+from __future__ import annotations
 
 import html
 import logging

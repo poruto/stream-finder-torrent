@@ -1,5 +1,6 @@
 """Server settings API (admin): API keys and logins, AI subtitles, TorrServer's
 network use, and the admin account itself."""
+from __future__ import annotations
 
 import logging
 import re

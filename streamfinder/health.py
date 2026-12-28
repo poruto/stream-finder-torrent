@@ -5,6 +5,7 @@ but worth a look), "fail" or "off" (optional and not set up). They run in parall
 with short timeouts and the result is kept for a few seconds, so opening the page
 twice doesn't ask every API twice. Keys never appear in the answer.
 """
+from __future__ import annotations
 
 import os
 import shutil
@@ -19,6 +20,7 @@ import requests
 from flask import Blueprint, copy_current_request_context, jsonify, request
 
 from . import config, version
+from .compat import zip_strict
 from .i18n import t
 from .services import services
 from .subtitles.translate import GOOGLE_URL
@@ -285,7 +287,7 @@ def run_checks() -> list[dict]:
         except Exception:  # noqa: BLE001 - shown as one failed row instead
             providers = []
     checks = []
-    for (check_id, group, name, _), (result, ms) in zip(jobs, done, strict=True):
+    for (check_id, group, name, _), (result, ms) in zip_strict(jobs, done):
         label = t(name) if name.startswith("health_name_") else name
         checks.append(
             {"id": check_id, "group": group, "name": label, "ms": ms, **result}

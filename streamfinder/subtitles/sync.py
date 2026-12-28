@@ -20,6 +20,7 @@ Two ways to measure a stretch, best first:
 
 Anything less than certain changes nothing: wrong subtitles are worse than late ones.
 """
+from __future__ import annotations
 
 import bisect
 import re
@@ -373,7 +374,8 @@ def _words(text: str) -> str:
     return " ".join(_WORD_RE.findall(text))
 
 
-Word = tuple[float, str, bool]  # (time in the file, normalized word, start time known)
+# (time in the file, normalized word, start time known); quoted for Python 3.8
+Word = "tuple[float, str, bool]"
 
 
 def _add(out: list[Word], t: float, text: str, timed: bool) -> None:

@@ -12,6 +12,7 @@ the same three under data.<id>, and its name and colour under profiles.<id>.
 Also the small TMDB lookups the home page builds on that state: new and next episodes
 of the shows being watched, and recommendations for the titles watched last.
 """
+from __future__ import annotations
 
 import json
 import logging
@@ -28,6 +29,7 @@ from flask import Blueprint, jsonify, request
 from . import config
 from .api_helpers import id_list
 from .catalog import cards
+from .compat import remove_prefix
 from .i18n import t, tmdb_locale
 from .services import services
 from .tmdb import TMDBError
@@ -325,7 +327,7 @@ def next_episodes():
     """?ids=1:2:5,... (show id:season:episode last watched): each show's next episode."""
     wanted = []
     for part in request.args.get("ids", "").split(",")[:40]:
-        key = part.removeprefix("tv:")
+        key = remove_prefix(part, "tv:")
         numbers = key.split(":")
         if len(numbers) == 3 and all(n.isdigit() for n in numbers):
             wanted.append((key, *map(int, numbers)))

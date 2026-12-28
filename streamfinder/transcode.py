@@ -8,6 +8,7 @@ MP4 to the <video> element. Converting audio is cheap enough for a Raspberry Pi.
 Seeking restarts ffmpeg at a keyframe (`keyframe_at`), so audio and video start
 together and the player knows the exact offset of the stream.
 """
+from __future__ import annotations
 
 import json
 import logging
@@ -383,7 +384,7 @@ class Transcoder:
         copy_audio: bool = False,
         video_codec: str | None = None,
         viewer: str = "",
-    ) -> "Conversion":
+    ) -> Conversion:
         """Start ffmpeg and return its fragmented MP4 output.
 
         A new stream of a file replaces the one already running for the same viewer

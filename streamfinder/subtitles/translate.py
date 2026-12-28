@@ -5,6 +5,7 @@ Two engines, picked per request:
 * "ai": the chat model of the AI subtitles account (Groq/OpenAI) - more natural
   dialogue, needs that key.
 """
+from __future__ import annotations
 
 import logging
 import time
@@ -12,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
+from ..compat import zip_strict
 from .transcribe import TranscribeError
 
 logger = logging.getLogger(__name__)
@@ -112,7 +114,7 @@ class Translator:
             if len(lines) == 1:
                 return [text.replace("\n", " ").strip() or lines[0]]
             return [self._google([line], target)[0] for line in lines]
-        return [o.strip() or original for o, original in zip(out, lines, strict=True)]
+        return [o.strip() or original for o, original in zip_strict(out, lines)]
 
 
 def _batches(lines: list[str], limit: int) -> list[list[str]]:

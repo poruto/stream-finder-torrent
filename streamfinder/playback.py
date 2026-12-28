@@ -1,5 +1,6 @@
 """Playback API: the torrent search, starting a stream in TorrServer, warming up the
 next episode, and the converted (ffmpeg) streams for files the browser can't play."""
+from __future__ import annotations
 
 import logging
 import re
