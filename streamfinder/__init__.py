@@ -137,6 +137,16 @@ def create_app(testing: bool = False) -> Flask:
             response.cache_control.max_age = 31536000 if request.args.get("v") else 300
         return response
 
+    @app.after_request
+    def security_headers(response):
+        # No Content-Type sniffing, no framing from another site, no URL leakage.
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
+        return response
+
     csrf.init_app(app)  # state-changing requests only from the app's own pages
     compression.init_app(app)
 

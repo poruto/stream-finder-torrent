@@ -19,6 +19,13 @@ def login(client, username="admin", password="admin"):
     )
 
 
+def test_security_headers_are_sent_on_every_response(client):
+    response = client.get("/")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "SAMEORIGIN"
+    assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+
+
 def test_keys_need_admin(client):
     assert client.get("/api/keys").status_code == 401
     assert client.post("/api/keys", json={"tmdb_api_key": "x"}).status_code == 401
