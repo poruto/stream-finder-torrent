@@ -15,7 +15,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://image.tmdb.org">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  {% set gf = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Onest:wght@400;500;600;700;800&display=swap" %}
+  <!-- Fonts CSS is cross-origin: keep it off the render-blocking path so FCP waits only on local app.css. display=swap paints text with the fallback stack meanwhile. -->
+  <link rel="preload" as="style" href="{{ gf }}">
+  <link href="{{ gf }}" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="{{ gf }}" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
   <script id="i18n" type="application/json">{{ js_strings_json() }}</script>
   <script id="defaults" type="application/json">{{ {'subtitles': subtitle_defaults, 'lang': lang} | tojson }}</script>
