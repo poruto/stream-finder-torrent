@@ -92,9 +92,13 @@ work, append them at the bottom of the queue (keep going; the user wants a runni
    ImageIO/pystray/scikit-image, no fixed release yet — re-check next sweep). gunicorn left at
    23.0.0 (latest 27 is a big jump; only bump deliberately later). Suite: 1201 passed.
 
-11. [ ] Player e2e smoke: Playwright test on /watch — open a title, assert video element and
-   controls appear, toggle subtitles on/off, verify the layer focus-return behaviour from
-   core.js still works after any refactor. Extend tests/e2e/ following test_e2e_a11y.py style.
+11. [x] Player e2e smoke (done 2026-12-28): tests/e2e/test_e2e_player.py already covered open/Back,
+   fullscreen + versions sheet, phone fit, cs→en switching with seek, audio tracks and the
+   keyboard; layer focus-return was asserted there too (activeElement == play-btn after close).
+   New test `test_controls_wake_and_idle_and_subtitles_toggle_off_and_on`: video + control bar
+   visible, controls go `is-idle` after 3 s and wake on hover, subtitles Off → no <track>,
+   then Czech again → exactly one showing track. Suite: 1202 passed. (Note: there is no /watch
+   route — the player lives on /movie/<id> and /show/<id> via detail.html.)
 
 12. [ ] Search-cache audit: cache key omits runtime/local_titles/ambiguous/countries (they derive
    from title+media_type, verified 2026-12-27) — document that invariant in a comment next to the
@@ -142,3 +146,9 @@ When every box is ticked again, regenerate this list from fresh findings and kee
   next sweep and only pin pillow in requirements.txt if a fixed version ships. pytest run took
   107 s this time (was ~86–90 s) after the dependency bumps; still well under two minutes.
   Next fire starts at task 11 (player e2e smoke).
+- 2026-12-28 (task 11): the player already had a solid e2e file — check what exists before
+  writing new tests; extend rather than duplicate. Player id facts: controls fade via the
+  `is-idle` class on #player (3 s timer in controls.js wakeControls); subs menu's first option
+  is labelled "Off" (en) / "Vypnuto" (cs); recommended rows are named by language ("Czech",
+  "English") because settings.primary defaults to the first of subtitle_defaults. Next fire
+  starts at task 12 (search-cache audit).

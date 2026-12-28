@@ -204,6 +204,51 @@ def test_subtitles_load_switch_and_follow_a_seek(media_page, settings):
     assert tracks["showing"] == 1
 
 
+def test_controls_wake_and_idle_and_subtitles_toggle_off_and_on(media_page):
+    page = media_page
+    start_movie(page)
+    assert page.locator("#video").is_visible()
+    assert page.locator("#player-controls").is_visible()
+
+    # Controls fade after 3 s without interaction and come back on any movement.
+    page.locator("#player").hover()
+    assert "is-idle" not in page.evaluate("document.getElementById('player').className")
+    page.wait_for_function(
+        "document.getElementById('player').classList.contains('is-idle')",
+        timeout=10_000,
+    )
+    page.locator("#player").hover()
+    page.wait_for_function(
+        "!document.getElementById('player').classList.contains('is-idle')"
+    )
+
+    # The torrent's own subtitles load on their own; one click turns them off,
+    # the next brings them back.
+    wait_subtitle(page, "cs")
+    page.wait_for_function("!document.getElementById('subs-btn').disabled")
+    page.locator("#subs-btn").click()
+    page.locator("#subs-menu").wait_for(state="visible")
+    page.evaluate(
+        """() => { const off = [...document.querySelectorAll("#subs-options .subs-option")]
+            .find(o => o.querySelector("strong").textContent === "Off"); off.click(); }"""
+    )
+    page.wait_for_function(
+        "document.getElementById('video').querySelectorAll('track').length === 0"
+    )
+    tracks = page.evaluate(TRACKS)
+    assert tracks["elements"] == 0 and tracks["showing"] == 0, tracks
+
+    page.evaluate(
+        """() => { const czech = [...document.querySelectorAll("#subs-options .subs-option")]
+            .find(o => o.querySelector("strong").textContent === "Czech"); czech.click(); }"""
+    )
+    wait_subtitle(page, "cs")
+    tracks = page.evaluate(TRACKS)
+    assert tracks["elements"] == 1 and tracks["showing"] == 1, tracks
+    page.keyboard.press("Escape")
+    page.locator("#subs-menu").wait_for(state="hidden")
+
+
 # -- audio tracks ---------------------------------------------------------------------
 
 
