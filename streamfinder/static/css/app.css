@@ -115,6 +115,10 @@ p {
   background: #fff;
   color: #000;
 }
+/* Takes focus after the skip link is used; a ring around the whole page would be noise. */
+#main:focus {
+  outline: none;
+}
 
 /* ================================================================= navigation */
 

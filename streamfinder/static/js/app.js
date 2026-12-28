@@ -785,15 +785,19 @@
     const close = () => {
       box.hidden = true;
       input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       active = -1;
     };
     const options = () => [...box.querySelectorAll(".suggest-item")];
     const highlight = (index) => {
       const items = options();
+      if (!items.length) return;
       active = (index + items.length) % items.length;
       items.forEach((item, i) =>
         item.setAttribute("aria-selected", String(i === active)),
       );
+      // The combobox pattern: the highlight is announced through this attribute.
+      input.setAttribute("aria-activedescendant", items[active].id);
     };
 
     async function update() {
@@ -807,11 +811,12 @@
         return;
       }
       if (mySeq !== seq) return;
-      const items = data.items.slice(0, 7).map((item) =>
+      const items = data.items.slice(0, 7).map((item, i) =>
         SF.el(
           "a",
           {
             className: "suggest-item",
+            id: `suggest-opt-${i}`,
             href: item.url,
             role: "option",
             "aria-selected": "false",
