@@ -448,6 +448,9 @@ class TorrentSearcher:
         providers = [p for p in self.providers if query.media_type in p.media_types]
         futures = {self._pool.submit(p.search, query): p for p in providers}
         done, pending = wait(futures, timeout=SEARCH_DEADLINE)
+        # Drop queued provider work so slow searches don't keep eating pool workers.
+        for future in pending:
+            future.cancel()
         raw: list[RawTorrent] = []
         failed = [futures[f].name for f in pending]
         for future in done:

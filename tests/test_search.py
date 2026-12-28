@@ -1,5 +1,6 @@
 """Torrent search across providers: merging, ranking, picks and resilience (no network)."""
 
+import threading
 import time
 
 import pytest
@@ -870,6 +871,32 @@ def test_slow_provider_is_skipped_after_the_deadline(searcher, monkeypatch):
     assert time.monotonic() - started < 0.9
     assert result["failed_providers"] == ["Slow"]
     assert [r["hash"] for r in result["results"]] == ["a" * 40]
+
+
+def test_queued_provider_work_is_cancelled_after_the_deadline(searcher, monkeypatch):
+    """Queued futures are dropped at the deadline, so a busy pool frees up sooner."""
+    monkeypatch.setattr(search_module, "SEARCH_DEADLINE", 0.2)
+    release = threading.Event()
+    for _ in range(16):  # saturate the shared pool so provider work has to queue
+        searcher._pool.submit(release.wait)
+    recorded = []
+    submit = searcher._pool.submit
+
+    def recording(fn, *args, **kwargs):
+        future = submit(fn, *args, **kwargs)
+        recorded.append(future)
+        return future
+
+    searcher._pool.submit = recording
+    searcher.providers = [
+        FakeProvider("Fast", [raw("Dune.2021.1080p.WEB", "a")]),
+        FakeProvider("Slow", [raw("Dune.2021.2160p.WEB", "b")], delay=0.5),
+    ]
+    result = searcher.search(QUERY)
+    assert result["failed_providers"] == ["Fast", "Slow"]
+    fast, slow = recorded
+    assert fast.cancel() and slow.cancel()  # queued work is dropped, not left running
+    release.set()
 
 
 def test_providers_are_asked_only_for_their_media_type(searcher):
