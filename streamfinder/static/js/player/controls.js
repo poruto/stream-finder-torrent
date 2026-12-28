@@ -260,7 +260,8 @@
     // presses (a TV remote's arrow held down) are added up into one restart.
     const pending = state.skipTarget;
     const target = clampPosition((pending ?? pos()) + seconds);
-    if (converted() && (pending !== null || loadedAt(target) === null)) {
+    // On a TV every skip is added up: one seek instead of a request per key repeat.
+    if (SF.tv || (converted() && (pending !== null || loadedAt(target) === null))) {
       state.skipTarget = target;
       updateTimeline();
       setTimer(

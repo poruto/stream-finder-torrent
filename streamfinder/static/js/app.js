@@ -874,7 +874,7 @@
     });
     input.addEventListener(
       "focus",
-      () => input.value.trim().length >= 2 && update(),
+      () => !SF.tv && input.value.trim().length >= 2 && update(), // TV: only while typing
     );
     input.addEventListener("keydown", (event) => {
       if (box.hidden) return;

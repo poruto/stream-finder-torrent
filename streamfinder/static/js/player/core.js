@@ -75,7 +75,7 @@
     playMagnet: null, // torrent the latest play() asked the server for
     subRequest: null, // AbortController of the subtitle download in progress
     convertSeq: 0, // latest startConverted() call; older ones give up
-    skipTarget: null, // converted streams: where quick repeated skips are heading
+    skipTarget: null, // converted streams and TVs: where quick repeated skips are heading
     countdown: false, // the "next episode in N s" countdown is running
   };
 

@@ -3809,3 +3809,28 @@ select option:checked {
 .footer-credit {
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================== TV remote (remote.js) */
+
+/* Seen from the sofa: one thick ring on whatever the remote is at. */
+.is-tv :is(a, button, select, summary, input, textarea):focus {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.is-tv .poster:focus {
+  outline: none;
+}
+.is-tv .poster:focus img {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.is-tv :is(.nav-search, .browse-search) input:focus {
+  outline: none;
+}
+.is-tv :is(.choice, .nav-search, .browse-search):has(input:focus) {
+  outline: 3px solid #fff;
+}
+/* The remote has volume keys and nothing to hover with; the app is always full screen. */
+.is-tv :is(.volume, .row-arrow, #ctl-fullscreen, #ctl-pip) {
+  display: none;
+}
