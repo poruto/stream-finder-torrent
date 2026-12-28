@@ -983,6 +983,10 @@ select option:checked {
   padding: 32px 0;
   color: var(--text-2);
 }
+/* Live search dims the old results while the fresh ones are on their way. */
+.grid[aria-busy="true"] {
+  opacity: 0.55;
+}
 .empty-state {
   display: grid;
   justify-items: start;

@@ -721,6 +721,7 @@
       hint.hidden = false;
       return;
     }
+    searchGrid.setAttribute("aria-busy", "true");
     try {
       const data = await SF.api(`/api/search?${params}`);
       if (seq !== searchSeq) return;
@@ -730,7 +731,13 @@
       empty.hidden = data.items.length > 0;
       hint.hidden = true;
     } catch {
-      /* keep the previous results */
+      if (seq === searchSeq) {
+        // Keep the previous results, but say why nothing changed.
+        empty.textContent = t("load_failed");
+        empty.hidden = false;
+      }
+    } finally {
+      if (seq === searchSeq) searchGrid.removeAttribute("aria-busy");
     }
   }
 

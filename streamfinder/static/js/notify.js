@@ -20,7 +20,7 @@
       });
   };
   const send = async (body, done) => {
-    message.textContent = "";
+    message.textContent = t("loading");
     try {
       show(await api("/api/notify", body));
       message.textContent = done;

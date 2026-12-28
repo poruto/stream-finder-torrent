@@ -267,6 +267,53 @@ def _poster_size(page, selector):
     return image.evaluate("img => img.currentSrc.split('/t/p/')[1].split('/')[0]")
 
 
+def test_search_busy_results_and_failure_states(page):
+    """Live search: busy while fetching, fresh results, and a retry hint when it fails."""
+    page.open("/search?q=Test")
+    grid = page.locator("#search-grid")
+    assert grid.locator(".poster").count() >= 1
+
+    # A slow answer keeps the grid dimmed (aria-busy) until the posters arrive.
+    def slow(route):
+        time.sleep(0.5)
+        route.continue_()
+
+    page.route("**/api/search*", slow)
+    search = page.locator("#nav-search-input")
+    search.fill("Test Show")
+    page.wait_for_function(
+        """document.getElementById('search-grid').getAttribute('aria-busy') === 'true'"""
+    )
+    page.wait_for_function(
+        """!document.getElementById('search-grid').hasAttribute('aria-busy')"""
+    )
+    assert "Test Show" in page.locator("#search-heading").inner_text()
+
+    # A failing answer keeps the old grid but says why nothing changed.
+    def fail(route):
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body='{"success": false, "error": "boom"}',
+        )
+
+    page.unroute("**/api/search*")
+    page.route("**/api/search*", fail)
+    search.fill("Test")
+    empty = page.locator("#search-empty")
+    empty.wait_for(state="visible")
+    assert empty.inner_text() == "Couldn't load – try again"
+
+    # Typing again once the API answers brings the states back.
+    page.unroute("**/api/search*")
+    search.fill("Test Movie")
+    page.wait_for_function(
+        """document.getElementById('search-empty').hidden
+            && !document.getElementById('search-grid').hasAttribute('aria-busy')"""
+    )
+    assert "Test Movie" in page.locator("#search-heading").inner_text()
+
+
 @pytest.mark.parametrize("width, size", [(400, "w185"), (1280, "w342")])
 def test_posters_come_in_the_size_that_fits(page, width, size):
     page.set_viewport_size({"width": width, "height": 800})
